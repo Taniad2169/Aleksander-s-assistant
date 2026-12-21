@@ -120,6 +120,73 @@ textarea:focus-visible,.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-vis
 #mic.on{background:#dc2626;color:#fff;animation:pulse 1.2s ease-in-out infinite}
 .listen{margin-top:8px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px}
 .hint{margin:6px 2px 0;font-size:12px;color:var(--muted)}
+
+/* attachments, documents, calculators */
+.compose .iconb{width:48px;min-width:48px;padding:0;font-size:20px;flex:none}
+.compose{flex-wrap:wrap}
+#send{margin-left:auto}
+@media (max-width:560px){.compose textarea{order:-1;flex:1 1 100%}}
+.tray{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tchip{position:relative;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:48px;padding:0 4px 0 0;overflow:hidden}
+.tchip img{width:48px;height:48px;object-fit:cover;display:block}
+.tchip.doc{padding:0 4px 0 12px;font-size:14px;max-width:100%}
+.tchip.doc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}
+.tchip button{width:36px;height:36px;border:0;border-radius:10px;background:transparent;cursor:pointer;color:var(--muted);font-size:15px}
+.bubble .attnote{display:block;margin-top:6px;font-size:12px;opacity:.85}
+.docbox .dtitle{padding:10px 12px 0;font-weight:700;font-size:16px}
+.docprev{margin:6px 12px 10px;max-height:150px;overflow:hidden;position:relative;font-size:14px}
+.docprev.open{max-height:none}
+.docprev:not(.open)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,var(--card))}
+.docprev h4,.docprev h5{margin:8px 0 4px;font-size:15px}.docprev h5{font-size:14px;color:var(--muted)}
+.docprev p{margin:0 0 6px}.docprev ul,.docprev ol{margin:0 0 6px;padding-left:20px}
+.docprev .tw{overflow-x:auto;margin:4px 0 8px}
+.docprev table{border-collapse:collapse;font-size:13px;min-width:100%}
+.docprev th,.docprev td{border:1px solid var(--line);padding:4px 7px;text-align:left;vertical-align:top;min-width:84px}
+.docprev th{background:var(--chip)}
+#calc{position:fixed;inset:0;z-index:40;background:rgba(10,15,25,.55);display:flex;align-items:flex-end;justify-content:center}
+.calcbox{width:100%;max-width:560px;max-height:94dvh;overflow-y:auto;background:var(--card);border-radius:20px 20px 0 0;padding:14px 16px max(16px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+@media (min-width:700px){#calc{align-items:center}.calcbox{border-radius:20px;max-height:90dvh}}
+.calcbox .ch{display:flex;align-items:center;gap:8px;margin-bottom:8px}.calcbox .ch h2{flex:1;margin:0;font-size:19px}
+.tabs{display:flex;gap:6px;margin:6px 0 12px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+@media (prefers-color-scheme: dark){.tabs button[aria-selected=true]{color:#10161f}}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.fg label.wide{grid-column:1/-1}
+.fg input,.fg select{min-height:46px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;width:100%}
+.fg input:focus-visible,.fg select:focus-visible,.tabs button:focus-visible,.tchip button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.calcbox .btn{margin-top:12px;width:100%}
+#calcOut{margin-top:12px}
+.ct{border-collapse:collapse;width:100%;font-size:15px}.ct th{text-align:left;font-weight:500;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--line)}.ct td{text-align:right;padding:6px 0;border-bottom:1px solid var(--line)}.ct small{color:var(--muted)}
+.cnote{font-size:12.5px;color:var(--muted);margin:8px 0 0}.cwarn{background:#fef3c7;color:#78350f;border-radius:10px;padding:8px 10px;font-size:13px}
+.cerr{color:var(--err)}.cbig{font-size:18px}
+
+/* tools: fasting, food log, people, meal + text cards */
+.tabs button{min-height:40px;padding:0 12px;font-size:13.5px}
+.tp{display:flex;flex-direction:column;gap:10px}
+.tp h3{margin:2px 0 0;font-size:15px}
+.tp .trow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tp .trow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex-direction:row}.trow>*{flex:1 1 auto}.tp .trow>input,.tp .trow>select{flex:1 1 130px;width:0;min-width:0}.tp .trow>input[style*='100%']{flex-basis:100%}
+.tp select,.tp input{min-height:46px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;min-width:0}
+.tp button.sm{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;font-size:14px}
+.tp button.sm.main{background:var(--brand);color:#fff;border-color:var(--brand)}
+@media (prefers-color-scheme: dark){.tp button.sm.main{color:#10161f}}
+.tp button:focus-visible,.tp input:focus-visible,.tp select:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.big{font-size:34px;font-weight:700;letter-spacing:.01em;font-variant-numeric:tabular-nums;text-align:center}
+.bar{height:12px;border-radius:8px;background:var(--chip);overflow:hidden}.bar>i{display:block;height:100%;background:var(--brand);border-radius:8px}
+.tnote{font-size:12.5px;color:var(--muted);line-height:1.45;margin:0}
+.items{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.item>span{flex:1;min-width:0;overflow-wrap:anywhere}.item small{color:var(--muted);display:block}
+.item button{min-height:40px;min-width:40px;border:0;background:transparent;cursor:pointer;font-size:18px;color:var(--muted)}
+.meal{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:8px;overflow:hidden}
+.meal .dh{padding:8px 12px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--chip)}
+.meal table{width:100%;border-collapse:collapse;font-size:14px}.meal td,.meal th{padding:7px 12px;text-align:left;border-bottom:1px solid var(--line)}.meal th{font-weight:500;color:var(--muted)}
+.meal .da{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 12px}
+.meal .da button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;font-size:14px}
+.meal .da button.main{background:var(--brand);color:#fff;border-color:var(--brand)}
+.draft .to{padding:8px 12px 0;font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -140,6 +207,7 @@ textarea:focus-visible,.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-vis
     <div style="padding:10px 8px 0"><button class="btn" id="newChat" type="button" style="width:100%">+ New chat</button></div>
     <div id="chatlist"></div>
     <div class="sf">
+      <button class="link" type="button" id="openCalc">&#129518; Tools (calculators, fasting, food log, phone book)</button>
       <button class="link" type="button" id="enableAlerts">Turn on answer alerts</button>
       <small id="alertState"></small>
       <button class="link" type="button" id="signout">Sign out</button>
@@ -156,14 +224,62 @@ textarea:focus-visible,.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-vis
     <div id="banner" class="hide" role="status"></div>
     <div id="thread" aria-live="polite"></div>
     <footer>
+      <div id="tray" class="tray hide" aria-live="polite"></div>
       <div class="compose">
+        <button class="btn ghost iconb" id="camBtn" type="button" aria-label="Take a photo of a meal, a label or a page">&#128247;</button>
+        <button class="btn ghost iconb" id="attBtn" type="button" aria-label="Add a photo, PDF or text file">&#128206;</button>
         <textarea id="box" rows="1" maxlength="6000" placeholder="Ask me anything, or paste a message you want answered" aria-label="Message"></textarea>
         <button class="btn ghost hide" id="mic" type="button" aria-label="Speak your message" aria-pressed="false">&#127908;</button>
         <button class="btn" id="send" type="button">Send</button>
       </div>
-      <p class="hint">Tap the mic to talk instead of typing. Ask me to go find something, then come back: a green dot shows when it is ready. I write drafts; you send them.</p>
+      <input type="file" id="fileCam" accept="image/*" capture="environment" class="hide" tabindex="-1" aria-hidden="true">
+      <input type="file" id="filePick" accept="image/*,.pdf,application/pdf,.txt,.md,.csv,.json,text/plain" multiple class="hide" tabindex="-1" aria-hidden="true">
+      <p class="hint">Tap the camera to photograph a meal, a label or a page, or the paperclip to add a PDF or text file. Ask me to go find something, then come back: a green dot shows when it is ready. I write drafts and documents; you send them.</p>
     </footer>
   </main>
+</div>
+
+<div id="calc" class="hide" role="dialog" aria-modal="true" aria-labelledby="calcTitle">
+  <div class="calcbox">
+    <div class="ch"><h2 id="calcTitle">Tools</h2><button class="iconbtn" id="calcClose" type="button" aria-label="Close tools">&#10005;</button></div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab_cal" aria-selected="true">Calories &amp; macros</button>
+      <button type="button" role="tab" id="tab_bud" aria-selected="false">Budget</button>
+      <button type="button" role="tab" id="tab_conv" aria-selected="false">Converter</button>
+      <button type="button" role="tab" id="tab_fast" aria-selected="false">Fasting</button>
+      <button type="button" role="tab" id="tab_log" aria-selected="false">Food log</button>
+      <button type="button" role="tab" id="tab_ppl" aria-selected="false">Phone book</button>
+    </div>
+    <div id="pane_cal" role="tabpanel"><div class="fg">
+      <label>Sex<select id="c_sex"><option value="m">Male</option><option value="f">Female</option></select></label>
+      <label>Age<input id="c_age" inputmode="numeric" autocomplete="off"></label>
+      <label class="wide">Units<select id="c_units"><option value="us">US (lb, feet and inches)</option><option value="metric">Metric (kg, cm)</option></select></label>
+      <label><span id="c_wt_l">Weight (lb)</span><input id="c_wt" inputmode="decimal" autocomplete="off"></label>
+      <div id="c_us" class="fg" style="grid-column:span 1;grid-template-columns:1fr 1fr"><label>Feet<input id="c_ft" inputmode="numeric" autocomplete="off"></label><label>Inches<input id="c_in" inputmode="decimal" autocomplete="off"></label></div>
+      <label id="c_metric" class="hide">Height (cm)<input id="c_ht" inputmode="decimal" autocomplete="off"></label>
+      <label class="wide">Activity<select id="c_act"><option value="1.2">Mostly sitting, little exercise</option><option value="1.375">Light exercise 1 to 3 days a week</option><option value="1.55" selected>Moderate exercise 3 to 5 days a week</option><option value="1.725">Hard exercise 6 to 7 days a week</option><option value="1.9">Very hard exercise or a physical job</option></select></label>
+      <label class="wide">Goal<select id="c_goal"><option value="-500">Lose weight (about 1 lb a week)</option><option value="-250">Lose weight slowly</option><option value="0" selected>Maintain</option><option value="250">Gain slowly</option><option value="500">Gain weight</option></select></label>
+      <label class="wide">Protein<select id="c_pro"><option value="1.2">1.2 g per kg (general health)</option><option value="1.6" selected>1.6 g per kg (active, or losing weight)</option><option value="2.0">2.0 g per kg (building muscle)</option></select></label>
+    </div><button class="btn" id="runCal" type="button">Calculate</button></div>
+    <div id="pane_bud" role="tabpanel" class="hide"><div class="fg">
+      <label class="wide">Monthly take-home pay ($)<input id="b_inc" inputmode="decimal" autocomplete="off"></label>
+      <label>Rent or mortgage<input id="b_rent" inputmode="decimal" autocomplete="off"></label><label>Utilities<input id="b_util" inputmode="decimal" autocomplete="off"></label>
+      <label>Phone and internet<input id="b_phone" inputmode="decimal" autocomplete="off"></label><label>Transport<input id="b_trans" inputmode="decimal" autocomplete="off"></label>
+      <label>Groceries<input id="b_food" inputmode="decimal" autocomplete="off"></label><label>Insurance<input id="b_ins" inputmode="decimal" autocomplete="off"></label>
+      <label>Debt payments<input id="b_debt" inputmode="decimal" autocomplete="off"></label><label>Everything else<input id="b_other" inputmode="decimal" autocomplete="off"></label>
+      <label>People eating<input id="b_ppl" inputmode="numeric" value="1" autocomplete="off"></label><label>Meals a day<input id="b_meals" inputmode="numeric" value="3" autocomplete="off"></label>
+    </div><button class="btn" id="runBud" type="button">Work it out</button></div>
+    <div id="pane_conv" role="tabpanel" class="hide"><div class="fg">
+      <label class="wide">What are you converting?<select id="v_cat"><option>Volume</option><option>Weight</option><option>Length</option><option>Temperature</option></select></label>
+      <label class="wide">Amount<input id="v_val" inputmode="decimal" autocomplete="off"></label>
+      <label>From<select id="v_from"></select></label><label>To<select id="v_to"></select></label>
+    </div><button class="btn" id="runConv" type="button">Convert</button></div>
+    <div id="pane_fast" role="tabpanel" class="hide tp"></div>
+    <div id="pane_log" role="tabpanel" class="hide tp"></div>
+    <div id="pane_ppl" role="tabpanel" class="hide tp"></div>
+    <div id="calcOut" aria-live="polite"></div>
+    <button class="btn ghost hide" id="calcSend" type="button">Send these numbers to my chat</button>
+  </div>
 </div>
 
 <script type="module">
@@ -231,18 +347,24 @@ function render(md) {
 }
 
 /* ---------- drafts: ===DRAFT email=== ... ===END=== ---------- */
-const DRAFT = /===DRAFT (email|text|letter)===\n?([\s\S]*?)\n?===END===/gi;
+const CARD = /===(?:DRAFT (email|text|letter)|DOCUMENT ([^\n=]{1,120})|MEAL ([^\n=]{1,80}))===\n?([\s\S]*?)(?:\n?===END===|$)/gi;
 function splitAnswer(a) {
-  const parts = []; let last = 0, m; DRAFT.lastIndex = 0;
-  while ((m = DRAFT.exec(a))) { if (m.index > last) parts.push({ t: "md", v: a.slice(last, m.index) }); parts.push({ t: "draft", kind: m[1].toLowerCase(), v: m[2].trim() }); last = m.index + m[0].length; }
+  const parts = []; let last = 0, m; CARD.lastIndex = 0;
+  while ((m = CARD.exec(a))) {
+    if (m.index > last) parts.push({ t: "md", v: a.slice(last, m.index) });
+    if (m[1]) parts.push({ t: "draft", kind: m[1].toLowerCase(), v: m[4].trim() }); else if (m[3]) parts.push({ t: "meal", title: m[3].trim(), v: m[4].trim() }); else parts.push({ t: "doc", title: m[2].trim(), v: m[4].trim() });
+    last = m.index + m[0].length; if (m[0].length === 0) CARD.lastIndex++;
+  }
   if (last < a.length) parts.push({ t: "md", v: a.slice(last) });
   return parts;
 }
 function draftCard(kind, body) {
+  let who = ""; if (kind === "text") { const tm = body.match(/^To:\s*(.{1,60})\n+([\s\S]*)$/i); if (tm) { who = tm[1].trim(); body = tm[2].trim(); } }
   const el = document.createElement("div"); el.className = "draft";
   const label = kind === "email" ? "Email draft" : kind === "text" ? "Text message draft" : "Letter draft";
   el.innerHTML = '<div class="dh">' + label + '</div><pre></pre><div class="da"></div>';
   el.querySelector("pre").textContent = body;
+  if (who) { const to = document.createElement("div"); to.className = "to"; to.textContent = "To: " + who; el.insertBefore(to, el.querySelector("pre")); }
   const da = el.querySelector(".da");
   const add = (txt, fn, main) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; if (main) b.className = "main"; b.onclick = fn; da.appendChild(b); return b; };
   const copyBtn = add("Copy", async () => { try { await navigator.clipboard.writeText(body); copyBtn.textContent = "Copied"; } catch { const r = document.createRange(); r.selectNodeContents(el.querySelector("pre")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); copyBtn.textContent = "Press copy"; } setTimeout(() => copyBtn.textContent = "Copy", 1800); }, true);
@@ -250,7 +372,11 @@ function draftCard(kind, body) {
     let subject = "", text = body; const m = body.match(/^Subject:\s*(.*)\n+([\s\S]*)$/i); if (m) { subject = m[1]; text = m[2]; }
     location.href = "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text.slice(0, 1800));
   });
-  if (kind === "text") add("Open in Messages", () => { location.href = "sms:?&body=" + encodeURIComponent(body.slice(0, 900)); });
+  if (kind === "text") add("Open in Messages", async () => {
+    let num = ""; if (who) { await ensureContacts(); const lw = who.toLowerCase(); const c = contacts.find((x) => x.name.toLowerCase() === lw) || contacts.find((x) => x.name.toLowerCase().startsWith(lw) || lw.startsWith(x.name.toLowerCase())); if (c) num = c.phone; }
+    const to = el.querySelector(".to"); if (who && !num && to) to.textContent = "To: " + who + " (no number saved yet: add them in Tools, Phone book)";
+    location.href = smsLink(num, body.slice(0, 900));
+  });
   if (kind === "letter") add("Print or save as PDF", () => {
     const f = document.createElement("iframe"); f.style.cssText = "position:fixed;width:0;height:0;border:0"; document.body.appendChild(f);
     f.contentDocument.open(); f.contentDocument.write('<!doctype html><meta charset="utf-8"><body style="font:12pt/1.5 Georgia,serif;margin:1in;white-space:pre-wrap">' + esc(body) + "</body>"); f.contentDocument.close();
@@ -266,21 +392,22 @@ function paint() {
   th.textContent = "";
   if (!turns.length && !pending) {
     const e = document.createElement("div"); e.className = "empty";
-    e.innerHTML = "<h2>What do you need today?</h2><div>Job hunting, exam practice, a letter or a reply, a loan or a grant, or a safety check before a job.</div>";
+    e.innerHTML = "<h2>What do you need today?</h2><div>Job hunting, exam practice, nutrition and meal plans, a photo of a meal or label, a letter or a reply, a loan or a grant, or a safety check before a job.</div>";
     const chips = document.createElement("div"); chips.className = "chips";
-    for (const c of ["Quiz me for my electrician exam", "Find electrician jobs near me", "Help me reply to a message", "Safety check before a job"]) {
+    for (const c of ["Quiz me for my electrician exam", "Find electrician jobs near me", "Plan my meals for the week as a PDF", "Help me reply to a message", "Safety check before a job"]) {
       const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = c; b.onclick = () => { $("box").value = c + (c.startsWith("Quiz") || c.startsWith("Safety") ? ": " : " "); $("box").focus(); }; chips.appendChild(b);
     }
+    { const cb = document.createElement("button"); cb.type = "button"; cb.className = "chip"; cb.onclick = () => calcOpen(); cb.textContent = "\uD83E\uDDEE Tools"; chips.appendChild(cb); }
     e.appendChild(chips); th.appendChild(e);
   }
   for (const t of turns) {
-    const me = document.createElement("div"); me.className = "row me"; const mb = document.createElement("div"); mb.className = "bubble"; mb.textContent = t.ask; me.appendChild(mb); th.appendChild(me);
+    const me = document.createElement("div"); me.className = "row me"; const mb = document.createElement("div"); mb.className = "bubble"; mb.textContent = t.ask; if (t.att) { const an = document.createElement("span"); an.className = "attnote"; an.textContent = [t.att.images ? "\uD83D\uDCF7 " + t.att.images + (t.att.images > 1 ? " photos" : " photo") : "", t.att.doc ? "\uD83D\uDCCE " + t.att.doc : ""].filter(Boolean).join("  \u00B7  "); mb.appendChild(an); } me.appendChild(mb); th.appendChild(me);
     const bot = document.createElement("div"); bot.className = "row bot"; const bb = document.createElement("div"); bb.className = "bubble";
     if (t.status === "pending") { bb.innerHTML = '<div class="thinking"><span class="spin"></span><span>Working on it. You can leave the app; I will light up a green dot when it is ready.</span></div>'; }
     else {
       const isNew = !t.seen; if (isNew) { bb.classList.add("new"); const g = document.createElement("span"); g.className = "newtag"; g.textContent = "New"; bb.appendChild(g); }
       if (t.status === "error") bb.classList.add("err");
-      for (const p of splitAnswer(t.answer || "")) { if (p.t === "md") { const d = document.createElement("div"); d.innerHTML = render(p.v); bb.appendChild(d); } else bb.appendChild(draftCard(p.kind, p.v)); }
+      for (const p of splitAnswer(t.answer || "")) { if (p.t === "md") { const d = document.createElement("div"); d.innerHTML = render(p.v); bb.appendChild(d); } else if (p.t === "doc") bb.appendChild(docCard(p.title, p.v)); else if (p.t === "meal") bb.appendChild(mealCard(p.title, p.v)); else bb.appendChild(draftCard(p.kind, p.v)); }
     }
     if (t.status === "done" && "speechSynthesis" in window) { const lb = document.createElement("button"); lb.type = "button"; lb.className = "listen"; lb.textContent = "Listen"; lb.onclick = () => toggleSpeak(t, lb); bb.appendChild(lb); }
     bot.appendChild(bb);
@@ -339,7 +466,7 @@ async function markSeen() {
 }
 function schedule() { clearTimeout(timer); if (!auth.currentUser) return; timer = setTimeout(() => tick(false), pendingAny > 0 ? 2500 : (document.visibilityState === "visible" ? 20000 : 60000)); }
 function start() { chat = null; sig = ""; tick(true); prefillShared(); updateAlertState(); }
-function stop() { clearTimeout(timer); turns = []; chats = []; chat = null; }
+function stop() { clearTimeout(timer); turns = []; chats = []; chat = null; resetPersonal(); }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") tick(true); });
 window.addEventListener("online", () => tick(true));
 
@@ -353,10 +480,14 @@ $("newChat").onclick = newChat; $("newChat2").onclick = newChat;
 
 /* ---------- sending ---------- */
 async function send() {
-  const box = $("box"); const text = box.value.trim(); if (!text) return;
+  const box = $("box"); const text = box.value.trim(); if ((!text && !att.images.length && !att.doc) || att.busy) return;
   $("send").disabled = true;
-  try { const r = await call({ action: "send", text, chat }); chat = r.chat; box.value = ""; autosize(); sig = ""; await tick(true); }
-  catch (e) { banner(e.message || "Could not send. Please try again."); }
+  try {
+    const body = { action: "send", text, chat };
+    if (att.images.length) body.images = att.images.map((i) => ({ type: i.type, data: i.data }));
+    if (att.doc) body.doc = { name: att.doc.name, text: att.doc.text };
+    const r = await call(body); chat = r.chat; box.value = ""; att.images = []; att.doc = null; trayPaint(); autosize(); sig = ""; await tick(true);
+  } catch (e) { banner(e.message || "Could not send. Please try again."); }
   $("send").disabled = false;
 }
 $("send").onclick = send;
@@ -406,7 +537,7 @@ if (SR) {
   };
 }
 let speakingId = null;
-function plainForSpeech(a) { return String(a).replace(/===DRAFT (email|text|letter)===\n?([\s\S]*?)\n?===END===/gi, " Here is the draft. $2 ").replace(/\*\*|`|#+ /g, "").replace(/\[([^\]]+)\]\(https?:[^)]+\)/g, "$1").replace(/https?:\/\/\S+/g, " link ").slice(0, 3500); }
+function plainForSpeech(a) { return String(a).replace(/===MEAL [^\n=]{1,80}===\n?[\s\S]*?(?:\n?===END===|$)/gi, " I worked out the numbers for that meal. ").replace(/===DOCUMENT [^\n=]{1,120}===\n?[\s\S]*?(?:\n?===END===|$)/gi, " I made a document for you. ").replace(/===DRAFT (email|text|letter)===\n?([\s\S]*?)\n?===END===/gi, " Here is the draft. $2 ").replace(/\*\*|`|#+ /g, "").replace(/\[([^\]]+)\]\(https?:[^)]+\)/g, "$1").replace(/https?:\/\/\S+/g, " link ").slice(0, 3500); }
 function toggleSpeak(t, btn) {
   const ss = window.speechSynthesis; if (!ss) return;
   if (speakingId === t.id) { ss.cancel(); speakingId = null; btn.textContent = "Listen"; return; }
@@ -414,6 +545,396 @@ function toggleSpeak(t, btn) {
   const u = new SpeechSynthesisUtterance(plainForSpeech(t.answer)); u.lang = navigator.language || "en-US";
   u.onend = u.onerror = () => { if (speakingId === t.id) { speakingId = null; btn.textContent = "Listen"; } };
   speakingId = t.id; btn.textContent = "Stop"; ss.speak(u);
+}
+
+
+/* ---------- photos and documents (shrunk / read on his phone, so they cost almost nothing) ---------- */
+const att = { images: [], doc: null, busy: 0 };
+const MAX_IMAGES = 3, DOC_CHARS = 14000;
+function trayPaint() {
+  const t = $("tray"); t.textContent = "";
+  const items = att.images.length + (att.doc ? 1 : 0) + att.busy;
+  t.classList.toggle("hide", !items);
+  att.images.forEach((im, i) => {
+    const c = document.createElement("div"); c.className = "tchip";
+    const img = document.createElement("img"); img.src = im.url; img.alt = "Photo " + (i + 1);
+    const x = document.createElement("button"); x.type = "button"; x.textContent = "\u2715"; x.setAttribute("aria-label", "Remove photo " + (i + 1)); x.onclick = () => { att.images.splice(i, 1); trayPaint(); };
+    c.appendChild(img); c.appendChild(x); t.appendChild(c);
+  });
+  if (att.doc) {
+    const c = document.createElement("div"); c.className = "tchip doc";
+    const n = document.createElement("span"); n.textContent = "\uD83D\uDCCE " + att.doc.name; n.title = att.doc.name;
+    const x = document.createElement("button"); x.type = "button"; x.textContent = "\u2715"; x.setAttribute("aria-label", "Remove " + att.doc.name); x.onclick = () => { att.doc = null; trayPaint(); };
+    c.appendChild(n); c.appendChild(x); t.appendChild(c);
+  }
+  if (att.busy) { const c = document.createElement("div"); c.className = "tchip doc"; c.innerHTML = '<span class="spin"></span><span>Getting it ready\u2026</span>'; t.appendChild(c); }
+}
+async function loadBitmap(file) {
+  try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch {}
+  try { return await createImageBitmap(file); } catch {}
+  return await new Promise((res, rej) => { const u = URL.createObjectURL(file); const i = new Image(); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = () => { URL.revokeObjectURL(u); rej(new Error("That photo could not be opened.")); }; i.src = u; });
+}
+// A phone photo is 3-8 MB. Shrunk to about 1000 pixels wide it is a few hundred KB, which is plenty to read a plate or a label.
+async function shrinkPhoto(file) {
+  const bmp = await loadBitmap(file); const w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight;
+  const sc = Math.min(1, 1024 / Math.max(w, h)); const cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+  const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; const cx = cv.getContext("2d");
+  cx.fillStyle = "#fff"; cx.fillRect(0, 0, cw, ch); cx.drawImage(bmp, 0, 0, cw, ch);
+  let q = 0.76, url = cv.toDataURL("image/jpeg", q);
+  while (url.length > 640000 && q > 0.4) { q -= 0.1; url = cv.toDataURL("image/jpeg", q); }
+  return { type: "image/jpeg", data: url.split(",")[1], url };
+}
+let pdfJsP = null;
+function loadPdfJs() {
+  return pdfJsP || (pdfJsP = new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; res(window.pdfjsLib); };
+    s.onerror = () => { pdfJsP = null; rej(new Error("Could not load the PDF reader. Check your connection and try again.")); };
+    document.head.appendChild(s);
+  }));
+}
+async function pdfText(file) {
+  const lib = await loadPdfJs(); const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
+  let out = "";
+  for (let p = 1; p <= Math.min(pdf.numPages, 20) && out.length < DOC_CHARS; p++) {
+    const pg = await pdf.getPage(p); const tc = await pg.getTextContent();
+    out += "\n--- page " + p + " ---\n" + tc.items.map((i) => i.str).join(" ");
+  }
+  return out.replace(/[ \t]+/g, " ").trim();
+}
+async function addFiles(list) {
+  for (const f of Array.from(list || [])) {
+    att.busy++; trayPaint();
+    try {
+      const n = (f.name || "file").toLowerCase();
+      if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/.test(n)) {
+        if (att.images.length >= MAX_IMAGES) throw new Error("You can send up to " + MAX_IMAGES + " photos at a time.");
+        att.images.push(await shrinkPhoto(f));
+      } else if (f.type === "application/pdf" || n.endsWith(".pdf")) {
+        if (f.size > 25e6) throw new Error("That PDF is too big. Try one under 25 MB.");
+        const text = await pdfText(f);
+        if (text.replace(/--- page \d+ ---/g, "").trim().length < 20) throw new Error("That PDF looks like a scan with no text in it. Take a photo of the pages instead.");
+        att.doc = { name: f.name || "document.pdf", text: text.slice(0, DOC_CHARS) };
+      } else if (/^text\//.test(f.type) || /\.(txt|md|csv|json)$/.test(n)) {
+        att.doc = { name: f.name || "notes.txt", text: (await f.text()).replace(/\u0000/g, "").trim().slice(0, DOC_CHARS) };
+        if (!att.doc.text) { att.doc = null; throw new Error("That file is empty."); }
+      } else throw new Error("I can read photos, PDFs and text files (.txt, .md, .csv). For a Word or Excel file, save it as a PDF or paste the text.");
+    } catch (e) { banner(e.message || "Could not add that file."); setTimeout(() => banner(""), 6000); }
+    att.busy--; trayPaint();
+  }
+}
+$("camBtn").onclick = () => $("fileCam").click();
+$("attBtn").onclick = () => $("filePick").click();
+$("fileCam").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
+$("filePick").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
+
+/* ---------- documents: ===DOCUMENT Title=== ... ===END=== become a PDF he can download ---------- */
+function parseDoc(body) {
+  const blocks = []; let list = null, table = null;
+  const flush = () => { list = null; table = null; };
+  for (const raw of String(body).split("\n")) {
+    const line = raw.trimEnd(); let m;
+    if (!line.trim()) { flush(); continue; }
+    if ((m = line.match(/^#\s+(.*)$/))) { flush(); blocks.push({ t: "h1", v: m[1] }); continue; }
+    if ((m = line.match(/^#{2,4}\s+(.*)$/))) { flush(); blocks.push({ t: "h2", v: m[1] }); continue; }
+    if (/^\s*\|.*\|\s*$/.test(line)) {
+      const cells = line.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      if (cells.every((c) => /^:?-{2,}:?$/.test(c))) continue;
+      if (!table) { table = { t: "table", rows: [] }; blocks.push(table); }
+      table.rows.push(cells); list = null; continue;
+    }
+    if ((m = line.match(/^\s*[-*\u2022]\s+(.*)$/))) { table = null; if (!list || list.t !== "ul") { list = { t: "ul", items: [] }; blocks.push(list); } list.items.push(m[1]); continue; }
+    if ((m = line.match(/^\s*\d+[.)]\s+(.*)$/))) { table = null; if (!list || list.t !== "ol") { list = { t: "ol", items: [] }; blocks.push(list); } list.items.push(m[1]); continue; }
+    flush(); blocks.push({ t: "p", v: line.trim() });
+  }
+  return blocks;
+}
+const plainMd = (s) => String(s).replace(/\*\*([^*]+)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\(https?:[^)]+\)/g, "$1");
+function docHtml(blocks) {
+  return blocks.map((b) => {
+    if (b.t === "h1") return "<h4>" + esc(plainMd(b.v)) + "</h4>";
+    if (b.t === "h2") return "<h5>" + esc(plainMd(b.v)) + "</h5>";
+    if (b.t === "p") return "<p>" + esc(plainMd(b.v)) + "</p>";
+    if (b.t === "ul" || b.t === "ol") return "<" + b.t + ">" + b.items.map((i) => "<li>" + esc(plainMd(i)) + "</li>").join("") + "</" + b.t + ">";
+    if (b.t === "table") return '<div class="tw"><table>' + b.rows.map((r, i) => "<tr>" + r.map((c) => (i === 0 ? "<th>" : "<td>") + esc(plainMd(c)) + (i === 0 ? "</th>" : "</td>")).join("") + "</tr>").join("") + "</table></div>";
+    return "";
+  }).join("");
+}
+// jsPDF's built-in fonts only draw Western characters; swap or drop the rest so nothing prints as junk.
+function pdfSafe(s) {
+  return plainMd(s).replace(/\u2265/g, ">=").replace(/\u2264/g, "<=").replace(/\u2192/g, "->").replace(/\u2248/g, "~").replace(/[\u2212\u2010\u2011]/g, "-").replace(/[\u2713\u2714\u2705]/g, "+").replace(/\u00A0/g, " ")
+    .replace(/[^\x09\x0A\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\u20AC\u2122]/g, "");
+}
+let jsPdfP = null;
+function loadJsPdf() {
+  return jsPdfP || (jsPdfP = new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    s.onload = () => res(window.jspdf.jsPDF); s.onerror = () => { jsPdfP = null; rej(new Error("Could not load the PDF maker. Check your connection and try again.")); };
+    document.head.appendChild(s);
+  }));
+}
+async function makePdf(title, body) {
+  const JsPDF = await loadJsPdf(); const doc = new JsPDF({ unit: "pt", format: "letter" });
+  const W = 612, H = 792, M = 54, CW = W - 2 * M; let y = M;
+  const need = (h) => { if (y + h > H - 60) { doc.addPage(); y = M; } };
+  const para = (txt, size, style, indent = 0, gap = 6, color = 20) => {
+    doc.setFont("helvetica", style); doc.setFontSize(size); doc.setTextColor(color);
+    for (const ln of doc.splitTextToSize(pdfSafe(txt), CW - indent)) { need(size * 1.4); doc.text(ln, M + indent, y + size); y += size * 1.4; }
+    y += gap;
+  };
+  para(title, 20, "bold", 0, 2, 25);
+  para("Prepared " + new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) + " with Aleksander's Assistant", 9, "normal", 0, 12, 110);
+  doc.setDrawColor(200); doc.line(M, y - 6, W - M, y - 6); y += 4;
+  for (const b of parseDoc(body)) {
+    if (b.t === "h1") { y += 4; para(b.v, 15, "bold", 0, 4, 25); }
+    else if (b.t === "h2") { y += 2; para(b.v, 12, "bold", 0, 3, 40); }
+    else if (b.t === "p") para(b.v, 10.5, "normal", 0, 6);
+    else if (b.t === "ul" || b.t === "ol") {
+      b.items.forEach((it, i) => {
+        const mark = b.t === "ul" ? "\u2022" : (i + 1) + ".";
+        doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(20);
+        const lines = doc.splitTextToSize(pdfSafe(it), CW - 20);
+        lines.forEach((ln, k) => { need(14); if (k === 0) doc.text(mark, M + 4, y + 10.5); doc.text(ln, M + 20, y + 10.5); y += 14; });
+        y += 1;
+      });
+      y += 5;
+    } else if (b.t === "table") {
+      const cols = Math.max(...b.rows.map((r) => r.length)); const widths = [];
+      const len = Array.from({ length: cols }, (_, c) => Math.min(40, Math.max(6, ...b.rows.map((r) => pdfSafe(r[c] || "").length))));
+      const total = len.reduce((a, c) => a + c, 0); len.forEach((l) => widths.push(Math.max(46, (l / total) * CW)));
+      const k = CW / widths.reduce((a, c) => a + c, 0); for (let i = 0; i < widths.length; i++) widths[i] *= k;
+      b.rows.forEach((r, ri) => {
+        doc.setFont("helvetica", ri === 0 ? "bold" : "normal"); doc.setFontSize(9.5);
+        const cells = widths.map((w, c) => doc.splitTextToSize(pdfSafe(r[c] || ""), w - 8)); const rh = Math.max(...cells.map((l) => l.length)) * 12 + 8;
+        need(rh);
+        if (ri === 0) { doc.setFillColor(232, 238, 247); doc.rect(M, y, CW, rh, "F"); }
+        let x = M; doc.setTextColor(20); doc.setDrawColor(190);
+        cells.forEach((lines, c) => { doc.rect(x, y, widths[c], rh); lines.forEach((ln, li) => doc.text(ln, x + 4, y + 14 + li * 12 - 3)); x += widths[c]; });
+        y += rh;
+      });
+      y += 10;
+    }
+  }
+  const pages = doc.getNumberOfPages();
+  for (let p = 1; p <= pages; p++) {
+    doc.setPage(p); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(120);
+    doc.text("Educational information, not medical, nutrition or legal advice. Check it with a licensed professional.", M, H - 36);
+    doc.text("Page " + p + " of " + pages, W - M, H - 36, { align: "right" });
+  }
+  return doc;
+}
+function docCard(title, body) {
+  const el = document.createElement("div"); el.className = "draft docbox";
+  el.innerHTML = '<div class="dh">Document \u00B7 PDF</div><div class="dtitle"></div><div class="docprev" tabindex="0"></div><div class="da"></div>';
+  el.querySelector(".dtitle").textContent = title; const prev = el.querySelector(".docprev"); prev.innerHTML = docHtml(parseDoc(body));
+  const da = el.querySelector(".da");
+  const add = (txt, fn, main) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; if (main) b.className = "main"; b.onclick = fn; da.appendChild(b); return b; };
+  const dl = add("Download PDF", async () => {
+    const old = dl.textContent; dl.disabled = true; dl.textContent = "Making your PDF\u2026";
+    try { const d = await makePdf(title, body); d.save((title.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 60) || "document") + ".pdf"); dl.textContent = "Saved"; setTimeout(() => { dl.textContent = old; }, 2500); }
+    catch (e) { dl.textContent = old; banner(e.message || "Could not make the PDF."); setTimeout(() => banner(""), 6000); }
+    dl.disabled = false;
+  }, true);
+  const cp = add("Copy text", async () => { try { await navigator.clipboard.writeText(title + "\n\n" + plainMd(body)); cp.textContent = "Copied"; } catch { cp.textContent = "Press and hold to copy"; } setTimeout(() => { cp.textContent = "Copy text"; }, 2000); });
+  const more = add("Show all", () => { const open = prev.classList.toggle("open"); more.textContent = open ? "Show less" : "Show all"; });
+  return el;
+}
+
+/* ---------- calculators (all on his phone; nothing is sent anywhere) ---------- */
+const num = (id) => { const v = parseFloat(String($(id).value).replace(",", ".")); return Number.isFinite(v) ? v : NaN; };
+const r0 = (n) => Math.round(n).toLocaleString("en-US");
+const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
+let calcSend = "";
+function calcOut(html, sendText) { const o = $("calcOut"); o.innerHTML = html; calcSend = sendText || ""; $("calcSend").classList.toggle("hide", !sendText); }
+function calcTab(name) {
+  if (!["cal", "bud", "conv", "fast", "log", "ppl"].includes(name)) name = "cal";
+  for (const t of ["cal", "bud", "conv", "fast", "log", "ppl"]) { $("tab_" + t).setAttribute("aria-selected", String(t === name)); $("pane_" + t).classList.toggle("hide", t !== name); }
+  clearInterval(fastTimer); calcOut("", ""); try { localStorage.setItem("alekCalcTab", name); } catch {}
+  if (name === "fast") renderFast(); else if (name === "log") renderLog(); else if (name === "ppl") renderPpl();
+}
+function runCalories() {
+  const sex = $("c_sex").value, age = num("c_age"), us = $("c_units").value === "us";
+  let kg = num("c_wt"), cm = num("c_ht");
+  if (us) { kg = kg * 0.45359237; cm = (num("c_ft") * 12 + (num("c_in") || 0)) * 2.54; }
+  if (![age, kg, cm].every((n) => Number.isFinite(n) && n > 0) || age < 15 || age > 100) return calcOut("<p class='cerr'>Fill in age (15 to 100), weight and height.</p>");
+  const bmr = 10 * kg + 6.25 * cm - 5 * age + (sex === "m" ? 5 : -161);
+  const tdee = bmr * parseFloat($("c_act").value); const adj = parseInt($("c_goal").value, 10);
+  let target = tdee + adj; const floor = sex === "m" ? 1500 : 1200; const low = target < floor;
+  const pk = parseFloat($("c_pro").value); const protein = pk * kg; const fat = (target * 0.27) / 9; const carbs = Math.max(0, (target - protein * 4 - fat * 9) / 4);
+  const goalTxt = $("c_goal").options[$("c_goal").selectedIndex].text;
+  const html = "<table class='ct'><tr><th>Resting energy (BMR)</th><td>" + r0(bmr) + " kcal</td></tr><tr><th>Daily needs (TDEE)</th><td>" + r0(tdee) + " kcal</td></tr><tr><th>Target (" + esc(goalTxt) + ")</th><td><b>" + r0(target) + " kcal</b></td></tr>" +
+    "<tr><th>Protein</th><td>" + r0(protein) + " g (" + r0(protein * 4) + " kcal)</td></tr><tr><th>Fat (about 27%)</th><td>" + r0(fat) + " g (" + r0(fat * 9) + " kcal)</td></tr><tr><th>Carbs (the rest)</th><td>" + r0(carbs) + " g (" + r0(carbs * 4) + " kcal)</td></tr>" +
+    "<tr><th>Fiber to aim for</th><td>about " + r0((target / 1000) * 14) + " g</td></tr></table>" +
+    (low ? "<p class='cwarn'>This target is under the usual minimum (" + floor + " kcal). Do not plan this without a clinician.</p>" : "") +
+    "<p class='cnote'>Mifflin-St Jeor estimate. A starting point, not a prescription: real needs vary by 10 to 20 percent.</p>";
+  calcOut(html, "My calculator numbers: " + (sex === "m" ? "male" : "female") + ", " + age + ", " + Math.round(kg) + " kg, " + Math.round(cm) + " cm. BMR " + r0(bmr) + ", daily needs " + r0(tdee) + " kcal, target " + r0(target) + " kcal (" + goalTxt + "). Protein " + r0(protein) + " g, fat " + r0(fat) + " g, carbs " + r0(carbs) + " g. Please build a plan from this.");
+}
+function runBudget() {
+  const inc = num("b_inc"); if (!(inc > 0)) return calcOut("<p class='cerr'>Enter your monthly take-home pay first.</p>");
+  const cats = [["b_rent", "Rent or mortgage"], ["b_util", "Utilities"], ["b_phone", "Phone and internet"], ["b_trans", "Transport"], ["b_food", "Groceries"], ["b_ins", "Insurance"], ["b_debt", "Debt payments"], ["b_other", "Everything else"]];
+  let spent = 0; const rows = cats.map(([id, n]) => { const v = num(id) || 0; spent += v; return [n, v]; });
+  const left = inc - spent; const people = Math.max(1, num("b_ppl") || 1), meals = Math.max(1, num("b_meals") || 3); const food = num("b_food") || 0;
+  const perMeal = food / 4.33 / 7 / meals / people;
+  const html = "<table class='ct'>" + rows.filter((r) => r[1] > 0).map((r) => "<tr><th>" + r[0] + "</th><td>" + money(r[1]) + " <small>" + Math.round((r[1] / inc) * 100) + "%</small></td></tr>").join("") +
+    "<tr><th>Total spending</th><td><b>" + money(spent) + "</b> <small>" + Math.round((spent / inc) * 100) + "%</small></td></tr><tr><th>Left over</th><td><b class='" + (left < 0 ? "cerr" : "") + "'>" + money(left) + "</b></td></tr>" +
+    (food > 0 ? "<tr><th>Groceries per week</th><td>" + money(food / 4.33) + "</td></tr><tr><th>Per meal per person</th><td>" + "$" + perMeal.toFixed(2) + "</td></tr>" : "") + "</table>" +
+    "<p class='cnote'>A common rule of thumb is 50% needs, 30% wants, 20% savings and debt: for your pay that is " + money(inc * 0.5) + ", " + money(inc * 0.3) + " and " + money(inc * 0.2) + ".</p>" +
+    (left < 0 ? "<p class='cwarn'>You are spending " + money(-left) + " more than you take in each month.</p>" : "");
+  calcOut(html, "My monthly budget: take-home " + money(inc) + ". " + rows.filter((r) => r[1] > 0).map((r) => r[0] + " " + money(r[1])).join(", ") + ". Left over " + money(left) + ". Groceries " + money(food) + " a month for " + people + " person(s), " + meals + " meals a day. Please build me a budget plan and a cheaper grocery plan.");
+}
+const CONV = {
+  Volume: { base: "ml", u: { "teaspoon": 4.92892, "tablespoon": 14.7868, "fluid ounce": 29.5735, "cup": 236.588, "pint": 473.176, "quart": 946.353, "gallon": 3785.41, "milliliter": 1, "liter": 1000 } },
+  Weight: { base: "g", u: { "ounce": 28.3495, "pound": 453.592, "gram": 1, "kilogram": 1000 } },
+  Length: { base: "cm", u: { "inch": 2.54, "foot": 30.48, "centimeter": 1, "meter": 100 } },
+  Temperature: { u: { "Fahrenheit": 1, "Celsius": 1 } },
+};
+function fillConv() {
+  const cat = $("v_cat").value; const names = Object.keys(CONV[cat].u);
+  for (const id of ["v_from", "v_to"]) { $(id).innerHTML = names.map((n) => "<option>" + esc(n) + "</option>").join(""); }
+  $("v_to").selectedIndex = Math.min(1, names.length - 1);
+}
+function runConv() {
+  const cat = $("v_cat").value, x = num("v_val"), a = $("v_from").value, b = $("v_to").value; if (!Number.isFinite(x)) return calcOut("<p class='cerr'>Enter a number.</p>");
+  let res;
+  if (cat === "Temperature") res = a === b ? x : a === "Fahrenheit" ? (x - 32) * 5 / 9 : x * 9 / 5 + 32;
+  else res = (x * CONV[cat].u[a]) / CONV[cat].u[b];
+  const out = Math.abs(res) >= 100 ? res.toFixed(0) : Math.abs(res) >= 10 ? res.toFixed(1) : res.toFixed(2);
+  calcOut("<p class='cbig'>" + esc(String(x)) + " " + esc(a) + " = <b>" + out + " " + esc(b) + "</b></p>", "");
+}
+const calcOpen = () => { $("calc").classList.remove("hide"); closeSide(); calcTab((() => { try { return localStorage.getItem("alekCalcTab"); } catch { return null; } })() || "cal"); $("calcClose").focus(); };
+const calcClose = () => { $("calc").classList.add("hide"); clearInterval(fastTimer); };
+$("openCalc").onclick = calcOpen; $("calcClose").onclick = calcClose;
+$("calc").addEventListener("click", (e) => { if (e.target === $("calc")) calcClose(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("calc").classList.contains("hide")) calcClose(); });
+for (const t of ["cal", "bud", "conv", "fast", "log", "ppl"]) $("tab_" + t).onclick = () => calcTab(t);
+$("c_units").onchange = () => { const us = $("c_units").value === "us"; $("c_us").classList.toggle("hide", !us); $("c_metric").classList.toggle("hide", us); $("c_wt_l").textContent = us ? "Weight (lb)" : "Weight (kg)"; };
+$("runCal").onclick = runCalories; $("runBud").onclick = runBudget; $("runConv").onclick = runConv;
+$("v_cat").onchange = () => { fillConv(); calcOut("", ""); }; fillConv();
+$("calcSend").onclick = () => { $("box").value = calcSend; autosize(); calcClose(); $("box").focus(); };
+
+
+/* ---------- phone book, fasting timer, food log (saved on the server under his own login) ---------- */
+let contacts = [], contactsP = null;
+let health = { fast: null, history: [], log: {}, targets: { kcal: 0, protein: 0 } }, healthP = null, healthOk = false, saveT = 0, fastTimer = 0;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const smsLink = (num, body) => "sms:" + (num || "") + (isIOS ? "&" : "?") + "body=" + encodeURIComponent(body);
+function resetPersonal() { contacts = []; contactsP = null; health = { fast: null, history: [], log: {}, targets: { kcal: 0, protein: 0 } }; healthP = null; healthOk = false; clearInterval(fastTimer); clearTimeout(saveT); }
+function ensureContacts() { return contactsP || (contactsP = call({ action: "contacts_get" }).then((r) => { contacts = Array.isArray(r.contacts) ? r.contacts : []; }).catch(() => { contactsP = null; })); }
+function ensureHealth() {
+  return healthP || (healthP = call({ action: "health_get" }).then((r) => {
+    const h = r.health || {}; health = { fast: h.fast || null, history: Array.isArray(h.history) ? h.history : [], log: h.log && typeof h.log === "object" ? h.log : {}, targets: h.targets || { kcal: 0, protein: 0 } }; healthOk = true;
+  }).catch(() => { healthP = null; healthOk = false; }));
+}
+function saveHealth() { clearTimeout(saveT); saveT = setTimeout(async () => { if (!healthOk) return; try { await call({ action: "health_set", health }); } catch {} }, 500); }
+const pad2 = (n) => String(n).padStart(2, "0");
+const dayKey = (off) => { const d = new Date(); d.setDate(d.getDate() - (off || 0)); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); };
+const toLocalInput = (ms) => { const d = new Date(ms); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes()); };
+const hms = (ms) => { const t = Math.floor(Math.max(0, ms) / 1000); return Math.floor(t / 3600) + ":" + pad2(Math.floor((t % 3600) / 60)) + ":" + pad2(t % 60); };
+const hm = (ms) => { const t = Math.floor(Math.max(0, ms) / 60000); return Math.floor(t / 60) + "h " + pad2(t % 60) + "m"; };
+const newId = () => Math.random().toString(36).slice(2, 8);
+const toolMsg = (el, html) => { el.innerHTML = html; };
+
+/* fasting */
+const PLANS = [["12:12", 12], ["14:10", 14], ["16:8", 16], ["18:6", 18], ["20:4", 20], ["One meal a day (about 23 hours)", 23], ["24 hours", 24]];
+function renderFast() {
+  const el = $("pane_fast"); clearInterval(fastTimer);
+  if (!healthOk) { toolMsg(el, "<p class='tnote'>Loading your timer...</p>"); ensureHealth().then(() => { if (!$("pane_fast").classList.contains("hide")) { healthOk ? renderFast() : toolMsg(el, "<p class='cerr'>Could not load your timer. Check your connection and reopen Tools.</p>"); } }); return; }
+  const f = health.fast;
+  let h = "";
+  if (f) {
+    h += "<h3>" + esc(f.label || (f.goal + " hour fast")) + " in progress</h3><div class='big' id='fTime'>0:00:00</div><div class='bar'><i id='fBar' style='width:0%'></i></div><p class='tnote' id='fLeft'></p>" +
+      "<div class='trow'><label style='flex:1 1 100%;font-size:13px;color:var(--muted)'>Started at<input id='fStart' type='datetime-local' value='" + toLocalInput(f.start) + "' max='" + toLocalInput(Date.now()) + "' style='width:100%'></label>" +
+      "<button class='sm' id='fSave' type='button'>Save start time</button><button class='sm main' id='fEnd' type='button'>End fast</button></div>" +
+      "<button class='sm' id='fAsk' type='button'>Ask: did something break my fast?</button>";
+  } else {
+    h += "<h3>Start a fast</h3><div class='trow'><select id='fPlan' aria-label='Fasting plan'>" + PLANS.map((p, i) => "<option value='" + i + "'" + (p[0] === "16:8" ? " selected" : "") + ">" + esc(p[0]) + "</option>").join("") + "<option value='c'>Custom hours</option></select>" +
+      "<input id='fCustom' class='hide' type='number' inputmode='numeric' min='1' max='96' placeholder='Hours' aria-label='Custom hours'></div>" +
+      "<button class='sm main' id='fStartBtn' type='button'>Start now</button>";
+  }
+  const hist = health.history.slice(-7).reverse();
+  if (hist.length) h += "<h3>Recent fasts</h3><div class='items'>" + hist.map((x) => { const dur = x.end - x.start; const met = dur >= x.goal * 3600e3; return "<div class='item'><span>" + esc(new Date(x.start).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })) + "<small>" + esc(x.label || x.goal + " hours") + ": " + hm(dur) + (met ? " (goal reached)" : " (ended early)") + "</small></span></div>"; }).join("") + "</div>";
+  h += "<p class='tnote'>This is a timer, not medical advice. Fasting is not for everyone. Skip it if you are under 18, pregnant, have a history of disordered eating, or take medicine for diabetes or blood pressure, unless a doctor says it is fine. Stop if you feel faint or unwell.</p>";
+  el.innerHTML = h;
+  if (f) {
+    const paint = () => {
+      if ($("calc").classList.contains("hide") || $("pane_fast").classList.contains("hide") || !$("fTime")) { clearInterval(fastTimer); return; }
+      const el2 = Date.now() - f.start, goal = f.goal * 3600e3;
+      $("fTime").textContent = hms(el2); $("fBar").style.width = Math.min(100, (el2 / goal) * 100).toFixed(1) + "%";
+      $("fLeft").textContent = el2 >= goal ? "Goal of " + f.goal + " hours reached. You can keep going or end the fast." : hm(goal - el2) + " left to reach your " + f.goal + " hour goal.";
+    };
+    paint(); fastTimer = setInterval(paint, 1000);
+    $("fSave").onclick = () => { const v = new Date($("fStart").value).getTime(); if (!Number.isFinite(v) || v > Date.now() || Date.now() - v > 96 * 3600e3) { $("fLeft").textContent = "Pick a start time in the past, within the last 4 days."; return; } f.start = v; saveHealth(); renderFast(); };
+    $("fEnd").onclick = () => { health.history.push({ start: f.start, end: Date.now(), goal: f.goal, label: f.label }); health.history = health.history.slice(-60); health.fast = null; saveHealth(); renderFast(); };
+    $("fAsk").onclick = () => { calcClose(); $("box").value = "I am on hour " + Math.floor((Date.now() - f.start) / 3600e3) + " of a " + f.goal + " hour fast. Did this break my fast: "; autosize(); $("box").focus(); };
+  } else {
+    $("fPlan").onchange = () => $("fCustom").classList.toggle("hide", $("fPlan").value !== "c");
+    $("fStartBtn").onclick = () => {
+      let goal, label; if ($("fPlan").value === "c") { goal = parseInt($("fCustom").value, 10); if (!(goal >= 1 && goal <= 96)) { $("fCustom").focus(); return; } label = goal + " hour fast"; } else { const pl = PLANS[parseInt($("fPlan").value, 10)]; goal = pl[1]; label = pl[0]; }
+      health.fast = { start: Date.now(), goal, label }; saveHealth(); renderFast();
+    };
+  }
+}
+
+/* food log */
+let logDay = 0;
+const entryTotals = (arr) => arr.reduce((a, e) => ({ kcal: a.kcal + (e.kcal || 0), p: a.p + (e.p || 0), c: a.c + (e.c || 0), f: a.f + (e.f || 0), fi: a.fi + (e.fi || 0) }), { kcal: 0, p: 0, c: 0, f: 0, fi: 0 });
+function addEntry(day, e) { const k = dayKey(day); const list = health.log[k] || (health.log[k] = []); if (list.length >= 40) return false; list.push(e); const keys = Object.keys(health.log).sort(); while (keys.length > 45) delete health.log[keys.shift()]; saveHealth(); return true; }
+function renderLog() {
+  const el = $("pane_log");
+  if (!healthOk) { toolMsg(el, "<p class='tnote'>Loading your log...</p>"); ensureHealth().then(() => { if (!$("pane_log").classList.contains("hide")) { healthOk ? renderLog() : toolMsg(el, "<p class='cerr'>Could not load your log. Check your connection and reopen Tools.</p>"); } }); return; }
+  const k = dayKey(logDay), list = health.log[k] || [], t = entryTotals(list), tg = health.targets || {};
+  const label = logDay === 0 ? "Today" : logDay === 1 ? "Yesterday" : k;
+  const bar = (v, goal, unit) => goal > 0 ? "<div class='bar' aria-hidden='true'><i style='width:" + Math.min(100, (v / goal) * 100).toFixed(0) + "%'></i></div><p class='tnote'>" + r0(v) + " of " + r0(goal) + " " + unit + (v > goal ? " (over by " + r0(v - goal) + ")" : "") + "</p>" : "";
+  let h = "<div class='trow'><button class='sm' id='lPrev' type='button' aria-label='Previous day'>&#9664;</button><b style='flex:2;text-align:center'>" + esc(label) + "</b><button class='sm' id='lNext' type='button' aria-label='Next day'" + (logDay === 0 ? " disabled" : "") + ">&#9654;</button></div>" +
+    "<div class='big'>" + r0(t.kcal) + " <small style='font-size:14px;font-weight:400'>kcal</small></div>" + bar(t.kcal, tg.kcal, "kcal") + bar(t.p, tg.protein, "g protein") +
+    "<p class='tnote'>Protein " + r0(t.p) + " g, carbs " + r0(t.c) + " g, fat " + r0(t.f) + " g, fiber " + r0(t.fi) + " g</p>" +
+    "<div class='items'>" + (list.length ? list.map((e) => "<div class='item'><span>" + esc(e.t) + "<small>" + r0(e.kcal || 0) + " kcal" + (e.p ? ", " + r0(e.p) + " g protein" : "") + "</small></span><button type='button' data-del='" + esc(e.id) + "' aria-label='Remove " + esc(e.t) + "'>&#10005;</button></div>").join("") : "<p class='tnote'>Nothing logged for this day yet.</p>") + "</div>" +
+    "<button class='sm main' id='lPhoto' type='button'>Estimate a meal from a photo</button>" +
+    "<h3>Add food yourself</h3><div class='trow'><input id='lName' placeholder='What did you eat?' maxlength='80' style='flex:1 1 100%' aria-label='Food name'><input id='lKcal' type='number' inputmode='decimal' placeholder='kcal' aria-label='Calories' style='flex:1 1 30%'><input id='lPro' type='number' inputmode='decimal' placeholder='protein g' aria-label='Protein grams' style='flex:1 1 30%'><button class='sm main' id='lAdd' type='button'>Add</button></div>" +
+    "<h3>My daily targets</h3><div class='trow'><input id='tKcal' type='number' inputmode='numeric' placeholder='kcal' value='" + (tg.kcal || "") + "' aria-label='Daily calories target'><input id='tPro' type='number' inputmode='numeric' placeholder='protein g' value='" + (tg.protein || "") + "' aria-label='Daily protein target'><button class='sm' id='tSave' type='button'>Save</button></div>" +
+    "<p class='tnote'>Photo estimates are ranges. They are good for trends, not for exact counts. Use the Calories tab to work out targets.</p><p class='cerr' id='lErr' role='status'></p>";
+  el.innerHTML = h;
+  $("lPrev").onclick = () => { if (logDay < 44) { logDay++; renderLog(); } }; $("lNext").onclick = () => { if (logDay > 0) { logDay--; renderLog(); } };
+  el.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => { health.log[k] = (health.log[k] || []).filter((e) => e.id !== b.dataset.del); if (!health.log[k].length) delete health.log[k]; saveHealth(); renderLog(); });
+  $("lAdd").onclick = () => { const name = $("lName").value.trim(), kcal = parseFloat($("lKcal").value); if (!name || !Number.isFinite(kcal) || kcal < 0) { $("lErr").textContent = "Add a name and the calories."; return; } const pr = parseFloat($("lPro").value); if (!addEntry(logDay, { id: newId(), t: name.slice(0, 80), kcal: Math.round(kcal), p: Number.isFinite(pr) ? Math.round(pr) : 0, c: 0, f: 0, fi: 0 })) { $("lErr").textContent = "That day is full (40 entries)."; return; } renderLog(); };
+  $("tSave").onclick = () => { health.targets = { kcal: Math.max(0, parseInt($("tKcal").value, 10) || 0), protein: Math.max(0, parseInt($("tPro").value, 10) || 0) }; saveHealth(); renderLog(); };
+  $("lPhoto").onclick = () => { calcClose(); $("box").value = "Estimate this meal (calories, protein, carbs, fat, fiber as ranges) and give me a meal card. "; autosize(); $("camBtn").click(); };
+}
+
+/* meal card from the assistant: ===MEAL name=== kcal: 520-680 ... */
+function mealCard(title, body) {
+  const f = {}; for (const line of body.split("\n")) { const m = line.match(/^\s*(kcal|protein_g|carbs_g|fat_g|fiber_g|note)\s*:\s*(.+)$/i); if (m) f[m[1].toLowerCase()] = m[2].trim(); }
+  const rng = (v) => { const m = String(v || "").match(/(\d+(?:\.\d+)?)\s*(?:-|to|\u2013)\s*(\d+(?:\.\d+)?)/i); if (m) { const lo = +m[1], hi = +m[2]; return { txt: r0(lo) + " to " + r0(hi), mid: (lo + hi) / 2 }; } const n = String(v || "").match(/(\d+(?:\.\d+)?)/); return n ? { txt: r0(+n[1]), mid: +n[1] } : { txt: "?", mid: 0 }; };
+  const k = rng(f.kcal), p = rng(f.protein_g), c = rng(f.carbs_g), fa = rng(f.fat_g), fi = rng(f.fiber_g);
+  const el = document.createElement("div"); el.className = "meal";
+  el.innerHTML = "<div class='dh'>Meal estimate: " + esc(title) + "</div><table><tr><th>Calories</th><td><b>" + k.txt + " kcal</b></td></tr><tr><th>Protein</th><td>" + p.txt + " g</td></tr><tr><th>Carbs</th><td>" + c.txt + " g</td></tr><tr><th>Fat</th><td>" + fa.txt + " g</td></tr><tr><th>Fiber</th><td>" + fi.txt + " g</td></tr></table>" +
+    (f.note ? "<p class='tnote' style='padding:8px 12px 0'>" + esc(f.note) + "</p>" : "") + "<p class='tnote' style='padding:6px 12px 0'>An estimate from a picture or description. Real amounts vary.</p><div class='da'></div>";
+  const da = el.querySelector(".da");
+  const add = document.createElement("button"); add.type = "button"; add.className = "main"; add.textContent = "Add to today's log (about " + r0(k.mid) + " kcal)";
+  add.onclick = async () => {
+    add.disabled = true; await ensureHealth();
+    if (!healthOk) { add.textContent = "Could not save. Try again"; add.disabled = false; return; }
+    const ok = addEntry(0, { id: newId(), t: title.slice(0, 80), kcal: Math.round(k.mid), p: Math.round(p.mid), c: Math.round(c.mid), f: Math.round(fa.mid), fi: Math.round(fi.mid) });
+    add.textContent = ok ? "Added to today" : "Today's log is full"; if (!ok) add.disabled = false;
+  };
+  da.appendChild(add); return el;
+}
+
+/* phone book */
+function renderPpl() {
+  const el = $("pane_ppl"); toolMsg(el, "<p class='tnote'>Loading...</p>");
+  ensureContacts().then(() => {
+    if ($("pane_ppl").classList.contains("hide")) return;
+    const show = (err) => {
+      el.innerHTML = "<h3>People you text</h3><div class='items'>" + (contacts.length ? contacts.map((c, i) => "<div class='item'><span>" + esc(c.name) + "<small>" + esc(c.phone) + "</small></span><button type='button' data-i='" + i + "' aria-label='Remove " + esc(c.name) + "'>&#10005;</button></div>").join("") : "<p class='tnote'>No one yet.</p>") + "</div>" +
+        "<h3>Add someone</h3><div class='trow'><input id='pName' placeholder='Name' maxlength='40' aria-label='Name'><input id='pPhone' type='tel' inputmode='tel' placeholder='Phone number' aria-label='Phone number'><button class='sm main' id='pAdd' type='button'>Add</button></div>" +
+        "<p class='tnote'>Say it like: text Mom that I am running late. The assistant writes the message, then you tap Open in Messages and it opens already addressed to them. You still tap send yourself, because a web app cannot send or save texts on its own. The assistant only ever sees the names. The numbers stay in your account.</p><p class='cerr' role='status'>" + esc(err || "") + "</p>";
+      el.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => save(contacts.filter((_, i) => i !== +b.dataset.i)));
+      $("pAdd").onclick = () => { const name = $("pName").value.trim(), phone = $("pPhone").value.trim(); if (!name || !phone) return show("Add a name and a phone number."); save(contacts.concat([{ name, phone }]), true); };
+    };
+    const save = async (list, adding) => { try { const r = await call({ action: "contacts_set", contacts: list }); if (adding && (r.contacts || []).length <= contacts.length) { return show("That number or name could not be saved. Check the number and that the name is new."); } contacts = r.contacts || []; show(""); } catch (e) { show(String(e.message || "Could not save.")); } };
+    show("");
+  });
 }
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
