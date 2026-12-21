@@ -1,0 +1,31 @@
+{
+  "name": "Aleksander's Assistant",
+  "short_name": "Alek Assist",
+  "description": "Aleksander's personal research and paperwork assistant: jobs and resumes, loans, funding, consumer help and any search.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#d4dfee",
+  "theme_color": "#2b3a4f",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
