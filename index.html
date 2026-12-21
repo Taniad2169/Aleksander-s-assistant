@@ -90,6 +90,9 @@ footer{padding:10px 16px max(10px,env(safe-area-inset-bottom));background:var(--
 textarea{flex:1;resize:none;max-height:150px;min-height:48px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);line-height:1.35}
 textarea:focus-visible,.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-visible,.draft button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
 #send{min-width:68px}
+#mic{width:48px;min-width:48px;padding:0;font-size:20px}
+#mic.on{background:#dc2626;color:#fff;animation:pulse 1.2s ease-in-out infinite}
+.listen{margin-top:8px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px}
 .hint{margin:6px 2px 0;font-size:12px;color:var(--muted)}
 #menu{position:absolute;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 52px);z-index:5;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 #menu button{display:block;width:100%;text-align:left;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;cursor:pointer}
@@ -125,9 +128,10 @@ textarea:focus-visible,.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-vis
   <footer>
     <div class="compose">
       <textarea id="box" rows="1" maxlength="6000" placeholder="Ask me anything, or paste a message you want answered" aria-label="Message"></textarea>
+      <button class="btn ghost hide" id="mic" type="button" aria-label="Speak your message" aria-pressed="false">&#127908;</button>
       <button class="btn" id="send" type="button">Send</button>
     </div>
-    <p class="hint">Ask me to go find something, then come back: a green dot shows when it is ready. I write drafts; you send them.</p>
+    <p class="hint">Tap the mic to talk instead of typing. Ask me to go find something, then come back: a green dot shows when it is ready. I write drafts; you send them.</p>
   </footer>
 </main>
 
@@ -247,6 +251,7 @@ function paint() {
       if (t.status === "error") bb.classList.add("err");
       for (const p of splitAnswer(t.answer || "")) { if (p.t === "md") { const d = document.createElement("div"); d.innerHTML = render(p.v); bb.appendChild(d); } else bb.appendChild(draftCard(p.kind, p.v)); }
     }
+    if (t.status === "done" && "speechSynthesis" in window) { const lb = document.createElement("button"); lb.type = "button"; lb.className = "listen"; lb.textContent = "Listen"; lb.onclick = () => toggleSpeak(t, lb); bb.appendChild(lb); }
     bot.appendChild(bb);
     const meta = document.createElement("div"); meta.className = "meta"; meta.textContent = fmt(t.at) + (t.status === "done" && t.provider === "perplexity" ? " · searched the web" : ""); bot.appendChild(meta);
     th.appendChild(bot);
@@ -319,6 +324,34 @@ $("enableAlerts").onclick = async () => {
     await call({ action: "push_subscribe", subscription: sub.toJSON() }); s.textContent = "Alerts are on for this phone.";
   } catch (e) { s.textContent = "Could not turn on alerts here. The green dot still works when the app is open."; }
 };
+
+
+/* ---------- voice: talk instead of type, and listen to an answer ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false, baseText = "";
+if (SR) {
+  $("mic").classList.remove("hide");
+  $("mic").onclick = () => {
+    if (listening) { try { rec.stop(); } catch {} return; }
+    rec = new SR(); rec.lang = navigator.language || "en-US"; rec.interimResults = true; rec.continuous = false;
+    baseText = $("box").value ? $("box").value.replace(/\s+$/, "") + " " : "";
+    rec.onstart = () => { listening = true; $("mic").classList.add("on"); $("mic").setAttribute("aria-pressed", "true"); banner(""); };
+    rec.onresult = (e) => { let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; $("box").value = baseText + t; autosize(); };
+    rec.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") banner("Allow the microphone for this app to talk to me."); else if (e.error !== "no-speech" && e.error !== "aborted") banner("I could not hear that. Try again."); };
+    rec.onend = () => { listening = false; $("mic").classList.remove("on"); $("mic").setAttribute("aria-pressed", "false"); };
+    try { rec.start(); } catch {}
+  };
+}
+let speakingId = null;
+function plainForSpeech(a) { return String(a).replace(/===DRAFT (email|text|letter)===\n?([\s\S]*?)\n?===END===/gi, " Here is the draft. $2 ").replace(/\*\*|`|#+ /g, "").replace(/\[([^\]]+)\]\(https?:[^)]+\)/g, "$1").replace(/https?:\/\/\S+/g, " link ").slice(0, 3500); }
+function toggleSpeak(t, btn) {
+  const ss = window.speechSynthesis; if (!ss) return;
+  if (speakingId === t.id) { ss.cancel(); speakingId = null; btn.textContent = "Listen"; return; }
+  ss.cancel(); document.querySelectorAll(".listen").forEach((b) => b.textContent = "Listen");
+  const u = new SpeechSynthesisUtterance(plainForSpeech(t.answer)); u.lang = navigator.language || "en-US";
+  u.onend = u.onerror = () => { if (speakingId === t.id) { speakingId = null; btn.textContent = "Listen"; } };
+  speakingId = t.id; btn.textContent = "Stop"; ss.speak(u);
+}
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 autosize();
