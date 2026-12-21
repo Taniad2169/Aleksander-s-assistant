@@ -361,12 +361,12 @@ function render(md) {
 }
 
 /* ---------- drafts: ===DRAFT email=== ... ===END=== ---------- */
-const CARD = /===(?:DRAFT (email|text|letter)|DOCUMENT ([^\n=]{1,120})|MEAL ([^\n=]{1,80}))===\n?([\s\S]*?)(?:\n?===END===|$)/gi;
+const CARD = /===(?:DRAFT (email|text|letter)|DOCUMENT ([^\n=]{1,120})|MEAL ([^\n=]{1,80})|GRAPHIC (picture|gif))===\n?([\s\S]*?)(?:\n?===END===|$)/gi;
 function splitAnswer(a) {
   const parts = []; let last = 0, m; CARD.lastIndex = 0;
   while ((m = CARD.exec(a))) {
     if (m.index > last) parts.push({ t: "md", v: a.slice(last, m.index) });
-    if (m[1]) parts.push({ t: "draft", kind: m[1].toLowerCase(), v: m[4].trim() }); else if (m[3]) parts.push({ t: "meal", title: m[3].trim(), v: m[4].trim() }); else parts.push({ t: "doc", title: m[2].trim(), v: m[4].trim() });
+    if (m[1]) parts.push({ t: "draft", kind: m[1].toLowerCase(), v: m[5].trim() }); else if (m[3]) parts.push({ t: "meal", title: m[3].trim(), v: m[5].trim() }); else if (m[4]) parts.push({ t: "graphic", kind: m[4].toLowerCase(), v: m[5].trim() }); else parts.push({ t: "doc", title: m[2].trim(), v: m[5].trim() });
     last = m.index + m[0].length; if (m[0].length === 0) CARD.lastIndex++;
   }
   if (last < a.length) parts.push({ t: "md", v: a.slice(last) });
@@ -421,7 +421,7 @@ function paint() {
     else {
       const isNew = !t.seen; if (isNew) { bb.classList.add("new"); const g = document.createElement("span"); g.className = "newtag"; g.textContent = "New"; bb.appendChild(g); }
       if (t.status === "error") bb.classList.add("err");
-      for (const p of splitAnswer(t.answer || "")) { if (p.t === "md") { const d = document.createElement("div"); d.innerHTML = render(p.v); linkContacts(d); bb.appendChild(d); } else if (p.t === "doc") bb.appendChild(docCard(p.title, p.v)); else if (p.t === "meal") bb.appendChild(mealCard(p.title, p.v)); else bb.appendChild(draftCard(p.kind, p.v)); }
+      for (const p of splitAnswer(t.answer || "")) { if (p.t === "md") { const d = document.createElement("div"); d.innerHTML = render(p.v); linkContacts(d); bb.appendChild(d); } else if (p.t === "doc") bb.appendChild(docCard(p.title, p.v)); else if (p.t === "meal") bb.appendChild(mealCard(p.title, p.v)); else if (p.t === "graphic") bb.appendChild(graphicCard(p.kind, p.v)); else bb.appendChild(draftCard(p.kind, p.v)); }
     }
     if (t.status === "done" && "speechSynthesis" in window) { const lb = document.createElement("button"); lb.type = "button"; lb.className = "listen"; lb.textContent = "Listen"; lb.onclick = () => toggleSpeak(t, lb); bb.appendChild(lb); }
     bot.appendChild(bb);
@@ -551,7 +551,7 @@ if (SR) {
   };
 }
 let speakingId = null;
-function plainForSpeech(a) { return String(a).replace(/===MEAL [^\n=]{1,80}===\n?[\s\S]*?(?:\n?===END===|$)/gi, " I worked out the numbers for that meal. ").replace(/===DOCUMENT [^\n=]{1,120}===\n?[\s\S]*?(?:\n?===END===|$)/gi, " I made a document for you. ").replace(/===DRAFT (email|text|letter)===\n?([\s\S]*?)\n?===END===/gi, " Here is the draft. $2 ").replace(/\*\*|`|#+ /g, "").replace(/\[([^\]]+)\]\(https?:[^)]+\)/g, "$1").replace(/https?:\/\/\S+/g, " link ").slice(0, 3500); }
+function plainForSpeech(a) { return String(a).replace(/===GRAPHIC (?:picture|gif)===\n?[\s\S]*?(?:\n?===END===|$)/gi, " I made a picture for you. ").replace(/===MEAL [^\n=]{1,80}===\n?[\s\S]*?(?:\n?===END===|$)/gi, " I worked out the numbers for that meal. ").replace(/===DOCUMENT [^\n=]{1,120}===\n?[\s\S]*?(?:\n?===END===|$)/gi, " I made a document for you. ").replace(/===DRAFT (email|text|letter)===\n?([\s\S]*?)\n?===END===/gi, " Here is the draft. $2 ").replace(/\*\*|`|#+ /g, "").replace(/\[([^\]]+)\]\(https?:[^)]+\)/g, "$1").replace(/https?:\/\/\S+/g, " link ").slice(0, 3500); }
 function toggleSpeak(t, btn) {
   const ss = window.speechSynthesis; if (!ss) return;
   if (speakingId === t.id) { ss.cancel(); speakingId = null; btn.textContent = "Listen"; return; }
@@ -1050,6 +1050,40 @@ async function saveBlob(blob, name) {
   if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+
+/* ---------- talking photo: finds the face and moves the lips (no sound). Face finder loads once from the internet. ---------- */
+let faceP = null;
+const FACE_CDN = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/";
+function loadFace() {
+  return faceP || (faceP = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = FACE_CDN + "dist/face-api.js"; sc.onload = res; sc.onerror = () => rej(new Error("offline")); document.head.appendChild(sc); })
+    .then(async () => { if (!(await faceapi.tf.setBackend("webgl").catch(() => false))) await faceapi.tf.setBackend("cpu"); await faceapi.tf.ready(); await faceapi.nets.tinyFaceDetector.loadFromUri(FACE_CDN + "model/"); await faceapi.nets.faceLandmark68TinyNet.loadFromUri(FACE_CDN + "model/"); })
+    .catch((e) => { faceP = null; throw e; }));
+}
+async function prepLip(img) {
+  await loadFace();
+  const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.3 })).withFaceLandmarks(true);
+  if (!det) throw new Error("noface");
+  const b = det.detection.box, S = 480, side = Math.min(b.width * 2.4, Math.min(img.width, img.height));
+  const x0 = Math.max(0, Math.min(img.width - side, b.x + b.width / 2 - side / 2)), y0 = Math.max(0, Math.min(img.height - side, b.y + b.height * 0.55 - side / 2)), k = S / side;
+  const base = document.createElement("canvas"); base.width = base.height = S; base.getContext("2d").drawImage(img, x0, y0, side, side, 0, 0, S, S);
+  const P = det.landmarks.positions.map((q) => ({ x: (q.x - x0) * k, y: (q.y - y0) * k }));
+  const cx = (P[48].x + P[54].x) / 2, mw = Math.hypot(P[54].x - P[48].x, P[54].y - P[48].y), yt = P[62].y, yb = P[66].y, chin = P[8].y;
+  return { base, cx, mw, yt, yb, y1: Math.min(S - 1, chin + (chin - yb) * 0.5) };
+}
+const LIPSEQ = [0, 0.45, 0.9, 0.35, 0.7, 0.15, 0.85, 0.5, 1, 0.25, 0.6, 0.95, 0.3, 0.7, 0.1, 0];
+function drawLip(ctx, S, L, open, bob) {
+  ctx.drawImage(L.base, 0, bob); if (open < 0.6) return;
+  const W = L.work || (L.work = document.createElement("canvas")); W.width = S; W.height = S; const w = W.getContext("2d");
+  w.drawImage(L.base, 0, 0);
+  const top = L.yt - 1, bot = L.yb + open + 1, ey = (top + bot) / 2, ry = (bot - top) / 2;
+  w.save(); w.translate(L.cx, ey); w.scale(1, Math.max(0.2, ry / (L.mw * 0.36))); const gm = w.createRadialGradient(0, 0, L.mw * 0.12, 0, 0, L.mw * 0.36); gm.addColorStop(0, "rgba(40,10,14,1)"); gm.addColorStop(0.7, "rgba(60,18,22,0.95)"); gm.addColorStop(1, "rgba(70,25,28,0)"); w.fillStyle = gm; w.beginPath(); w.arc(0, 0, L.mw * 0.36, 0, Math.PI * 2); w.fill(); w.restore();
+  const th = Math.max(1.5, ry * 0.45), gt = w.createLinearGradient(0, top, 0, top + th); gt.addColorStop(0, "rgba(240,235,226,0.95)"); gt.addColorStop(1, "rgba(240,235,226,0)"); w.fillStyle = gt; w.fillRect(L.cx - L.mw * 0.28, top, L.mw * 0.56, th);
+  const y0 = Math.round(L.yb);
+  for (let y = y0; y < L.y1; y++) { const t = (y - y0) / (L.y1 - y0), sm = t * t * (3 - 2 * t); w.drawImage(L.base, 0, y, S, 1, 0, y + open * (1 - sm), S, 1.8); }
+  const M = L.mask || (L.mask = (() => { const c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d"), my = (L.yt + L.yb) / 2 + L.mw * 0.3; const gr = g.createRadialGradient(L.cx, my, L.mw * 0.3, L.cx, my, L.mw * 1.05); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, S, S); return c; })());
+  w.globalCompositeOperation = "destination-in"; w.drawImage(M, 0, 0); w.globalCompositeOperation = "source-over";
+  ctx.drawImage(W, 0, bob);
+}
 function gifFrame(ctx, S, style, t, o) {
   ctx.fillStyle = o.bg; ctx.fillRect(0, 0, S, S); const TAU = Math.PI * 2;
   const caption = (txt, y, size, col) => { ctx.font = "700 " + size + "px system-ui, -apple-system, Segoe UI, Roboto, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = col; wrapText(ctx, txt, S * 0.88).forEach((l, i) => ctx.fillText(l, S / 2, y + i * size * 1.2)); };
@@ -1058,6 +1092,9 @@ function gifFrame(ctx, S, style, t, o) {
     ctx.beginPath(); ctx.arc(cx, cy, r + S * 0.028 + S * 0.014 * Math.sin(t * 2 * TAU), 0, TAU); ctx.fillStyle = o.fg; ctx.fill();
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.clip(); drawCover(ctx, o.img, cx - r, cy - r, 2 * r, 2 * r); ctx.restore();
     caption(o.text, S * 0.84, S * 0.075, o.fg);
+  } else if (style === "lipsync") {
+    drawLip(ctx, S, o.lip, o.lip.mw * 0.2 * LIPSEQ[Math.floor(t * LIPSEQ.length) % LIPSEQ.length], Math.sin(t * TAU) * 1.5);
+    drawBand(ctx, S, S, o.text.trim(), "bottom", "#ffffff", Math.round(S * 0.075));
   } else if (style === "zoom") {
     drawCover(ctx, o.img, 0, 0, S, S, 1 + 0.25 * (0.5 - 0.5 * Math.cos(t * TAU)));
     drawBand(ctx, S, S, o.text, "bottom", "#ffffff", Math.round(S * 0.075));
@@ -1072,23 +1109,67 @@ function gifFrame(ctx, S, style, t, o) {
     const lines = wrapText(ctx, o.text, S * 0.88); caption(o.text, S / 2 - ((lines.length - 1) * size * 1.2) / 2, size, on ? o.fg : o.bg);
   }
 }
+const gifErr = (e) => e && e.message === "noface" ? "I could not find a clear face. Use a photo facing the camera, with good light." : "Could not make the GIF. It needs an internet connection the first time.";
+async function encodeGif(st, o, say) {
+  const { GIFEncoder, quantize, applyPalette } = await import("https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js");
+  if (st === "lipsync") { say("Finding the face (first time takes a moment)..."); o.lip = await prepLip(o.img); }
+  const S = 480, N = 16, cv = document.createElement("canvas"); cv.width = cv.height = S; const ctx = cv.getContext("2d", { willReadFrequently: true }), enc = GIFEncoder();
+  for (let i = 0; i < N; i++) {
+    gifFrame(ctx, S, st, i / N, o); const { data } = ctx.getImageData(0, 0, S, S); const pal = quantize(data, 96);
+    enc.writeFrame(applyPalette(data, pal), S, S, { palette: pal, delay: 90 }); say("Making your GIF... " + (i + 1) + " of " + N); await new Promise((r) => setTimeout(r, 0));
+  }
+  enc.finish(); return new Blob([enc.bytes()], { type: "image/gif" });
+}
 async function makeGif() {
   const st = $("mk_gstyle").value, msg = $("mk_gmsg"), text = $("mk_gtext").value.trim() || " ";
-  if ((st === "avatar" || st === "zoom") && !mk.gifImg) { msg.textContent = "Pick a photo first for this style."; return; }
+  if ((st === "avatar" || st === "zoom" || st === "lipsync") && !mk.gifImg) { msg.textContent = "Pick a photo first for this style."; return; }
   msg.textContent = "Making your GIF..."; $("mk_gmake").disabled = true;
   try {
-    const { GIFEncoder, quantize, applyPalette } = await import("https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js");
-    const S = 480, N = 16, cv = document.createElement("canvas"); cv.width = cv.height = S; const ctx = cv.getContext("2d", { willReadFrequently: true });
-    const enc = GIFEncoder(); const o = { text, bg: $("mk_gbg").value, fg: $("mk_gfg").value, img: mk.gifImg };
-    for (let i = 0; i < N; i++) {
-      gifFrame(ctx, S, st, i / N, o); const { data } = ctx.getImageData(0, 0, S, S); const pal = quantize(data, 96);
-      enc.writeFrame(applyPalette(data, pal), S, S, { palette: pal, delay: 90 }); msg.textContent = "Making your GIF... " + (i + 1) + " of " + N; await new Promise((r) => setTimeout(r, 0));
-    }
-    enc.finish(); mk.gifBlob = new Blob([enc.bytes()], { type: "image/gif" });
+    mk.gifBlob = await encodeGif(st, { text, bg: $("mk_gbg").value, fg: $("mk_gfg").value, img: mk.gifImg }, (t) => { msg.textContent = t; });
     if (mk.gifUrl) URL.revokeObjectURL(mk.gifUrl); mk.gifUrl = URL.createObjectURL(mk.gifBlob);
     $("mk_gprev").src = mk.gifUrl; $("mk_gprev").classList.remove("hide"); $("mk_gsave").classList.remove("hide"); msg.textContent = "Done. Press and hold or tap Save.";
-  } catch (e) { msg.textContent = "Could not make the GIF. It needs an internet connection the first time. " + (e && e.message ? "" : ""); }
+  } catch (e) { msg.textContent = gifErr(e); }
   $("mk_gmake").disabled = false;
+}
+
+/* ---------- picture and GIF cards the assistant writes: ===GRAPHIC picture|gif=== ---------- */
+const hexOr = (v, d) => /^#[0-9a-f]{6}$/i.test(String(v || "").trim()) ? String(v).trim() : d;
+function paintPoster(cv, size, o, scale) {
+  const [bw, bh] = SIZES[size] || SIZES.sq, W = Math.round(bw * scale), H = Math.round(bh * scale); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
+  ctx.fillStyle = o.bg; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = o.fg; ctx.lineWidth = Math.max(2, W * 0.008); const m = W * 0.045; ctx.strokeRect(m, m, W - 2 * m, H - 2 * m);
+  const font = (n) => "800 " + n + "px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+  let size1 = W * 0.12; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = font(size1);
+  const limit = H * (o.sub ? 0.4 : 0.6); while (size1 > 22 && wrapText(ctx, o.text, W * 0.78).length * size1 * 1.18 > limit) { size1 -= 3; ctx.font = font(size1); }
+  const l1 = wrapText(ctx, o.text, W * 0.78), h1 = l1.length * size1 * 1.18; let y = H / 2 - (o.sub ? H * 0.07 : 0) - h1 / 2 + size1 * 0.6; ctx.fillStyle = o.fg; l1.forEach((l, i) => ctx.fillText(l, W / 2, y + i * size1 * 1.18));
+  if (o.sub) { let s2 = size1 * 0.46; ctx.font = font(s2).replace("800", "600"); ctx.fillStyle = o.fg; const l2 = wrapText(ctx, o.sub, W * 0.76); const y2 = y + h1 - size1 * 0.3 + s2 * 0.9; ctx.globalAlpha = 0.92; l2.forEach((l, i) => ctx.fillText(l, W / 2, y2 + i * s2 * 1.25)); ctx.globalAlpha = 1; }
+}
+function graphicCard(kind, body) {
+  const f = {}; for (const line of body.split("\n")) { const m = line.match(/^\s*(style|size|text|sub|bg|fg)\s*:\s*(.+)$/i); if (m) f[m[1].toLowerCase()] = m[2].trim(); }
+  const o = { text: (f.text || "").slice(0, 120) || " ", sub: (f.sub || "").slice(0, 100), bg: hexOr(f.bg, "#16314f"), fg: hexOr(f.fg, "#ffd84d"), img: null };
+  const el = document.createElement("div"); el.className = "meal";
+  if (kind === "picture") {
+    const size = SIZES[(f.size || "square").toLowerCase().replace("square", "sq")] ? (f.size || "square").toLowerCase().replace("square", "sq") : "sq";
+    el.innerHTML = "<div class='dh'>Picture</div><div style='padding:10px 12px'><canvas style='width:100%;height:auto;border-radius:10px;display:block'></canvas></div><div class='da'></div>";
+    const cv = el.querySelector("canvas"); paintPoster(cv, size, o, 0.5);
+    const b = document.createElement("button"); b.type = "button"; b.className = "main"; b.textContent = "Save or share picture";
+    b.onclick = () => { const full = document.createElement("canvas"); paintPoster(full, size, o, 1); full.toBlob((bl) => bl && saveBlob(bl, "picture.png"), "image/png"); };
+    el.querySelector(".da").appendChild(b); return el;
+  }
+  const st = ["banner", "slide", "avatar", "zoom", "lipsync"].includes((f.style || "").toLowerCase()) ? f.style.toLowerCase() : "banner";
+  const needs = st === "avatar" || st === "zoom" || st === "lipsync";
+  el.innerHTML = "<div class='dh'>GIF: " + esc({ banner: "blinking banner", slide: "words slide in", avatar: "avatar", zoom: "slow zoom", lipsync: "talking photo" }[st]) + "</div><div style='padding:10px 12px;display:flex;flex-direction:column;gap:8px'><div style='display:flex;gap:8px;align-items:center'><span style='width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:" + o.bg + "'></span><span style='width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:" + o.fg + "'></span><b style='overflow-wrap:anywhere'></b></div>" +
+    (needs || st === "slide" ? "<label style='font-size:13px;color:var(--muted)'>" + (needs ? "Add my photo (needed)" : "Add my photo (optional)") + "<input type='file' accept='image/*' style='width:100%;margin-top:4px'></label>" : "") + "<img class='gifprev hide' alt='Your GIF' style='width:100%;max-width:340px;border-radius:12px;margin:0 auto'><p class='tnote' role='status'></p></div><div class='da'></div>";
+  el.querySelector("b").textContent = o.text; const say = (t) => { el.querySelector(".tnote").textContent = t; };
+  const fi = el.querySelector("input[type=file]"); if (fi) fi.onchange = async () => { try { o.img = await loadImg(fi.files[0]); say(""); } catch (e) { o.img = null; say(e.message); } };
+  const make = document.createElement("button"); make.type = "button"; make.className = "main"; make.textContent = "Make the GIF";
+  const save = document.createElement("button"); save.type = "button"; save.textContent = "Save or share GIF"; save.classList.add("hide"); let blob = null;
+  make.onclick = async () => {
+    if (needs && !o.img) { say("Add your photo first."); return; } make.disabled = true; say("Making your GIF...");
+    try { blob = await encodeGif(st, o, say); const img = el.querySelector("img"); img.src = URL.createObjectURL(blob); img.classList.remove("hide"); save.classList.remove("hide"); say("Done. Tap Save to share it."); } catch (e) { say(gifErr(e)); }
+    make.disabled = false;
+  };
+  save.onclick = () => blob && saveBlob(blob, "animation.gif");
+  el.querySelector(".da").append(make, save); return el;
 }
 function renderMake() {
   const el = $("pane_make"); if (mk.ready) { mkRepaint(); return; }
@@ -1103,7 +1184,7 @@ function renderMake() {
     "<input id='mk_text' placeholder='Words on the picture (optional)' maxlength='120' aria-label='Words on the picture'>" +
     "<div class='trow'><select id='mk_pos' aria-label='Where the words go'><option value='bottom'>Words at bottom</option><option value='center'>Words in middle</option><option value='top'>Words at top</option></select><select id='mk_tcolor' aria-label='Word color'><option value='#ffffff'>White words</option><option value='#ffd84d'>Yellow words</option><option value='#9fd8ff'>Light blue words</option></select></div>" +
     "<label>Word size<input type='range' id='mk_tsize' min='4' max='12' step='0.5' value='7'></label><button class='sm main' id='mk_save' type='button'>Save or share picture</button><p class='tnote' id='mk_msg' role='status'></p></div>" +
-    "<div id='mk_gif' class='tp hide'><select id='mk_gstyle' aria-label='GIF style'><option value='avatar'>Avatar: your photo in a circle, bouncing</option><option value='zoom'>Photo that slowly zooms, with words</option><option value='slide'>Words that slide in</option><option value='blink'>Blinking banner</option></select>" +
+    "<div id='mk_gif' class='tp hide'><select id='mk_gstyle' aria-label='GIF style'><option value='avatar'>Avatar: your photo in a circle, bouncing</option><option value='zoom'>Photo that slowly zooms, with words</option><option value='lipsync'>Talking photo: lips move, no sound (front-facing photo)</option><option value='slide'>Words that slide in</option><option value='blink'>Blinking banner</option></select>" +
     "<label>Photo (for avatar, zoom, or slide)<input type='file' id='mk_gfile' accept='image/*'></label><input id='mk_gtext' placeholder='Words (like: Reid Electric, now booking)' maxlength='80' aria-label='GIF words'>" +
     "<div class='trow'><label style='flex:1'>Background<input type='color' id='mk_gbg' value='#16314f'></label><label style='flex:1'>Words and ring<input type='color' id='mk_gfg' value='#ffd84d'></label></div>" +
     "<button class='sm main' id='mk_gmake' type='button'>Make my GIF</button><p class='tnote' id='mk_gmsg' role='status'></p><img id='mk_gprev' class='gifprev hide' alt='Your GIF'><button class='sm main hide' id='mk_gsave' type='button'>Save or share GIF</button></div>" +
