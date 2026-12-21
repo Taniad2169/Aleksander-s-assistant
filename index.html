@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2b3a4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Alek Assist">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Aleksander's Assistant</title>
+<style>
+:root{
+  --bg:#eef2f8; --card:#ffffff; --ink:#1b2535; --muted:#5b6b82; --line:#d4dfee;
+  --brand:#2b3a4f; --brand2:#3d5473; --me:#2b3a4f; --me-ink:#ffffff; --bot:#ffffff;
+  --green:#22c55e; --warn:#b45309; --err:#b91c1c; --chip:#e3ebf6;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#10161f; --card:#1a2331; --ink:#e8eef7; --muted:#9db0c8; --line:#2a3750; --brand:#8fb1dc; --brand2:#a8c3e6; --me:#3d5473; --me-ink:#ffffff; --bot:#1a2331; --chip:#223049; }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+
+/* sign-in */
+#gate{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:linear-gradient(160deg,#d4dfee,#eef2f8)}
+@media (prefers-color-scheme: dark){#gate{background:linear-gradient(160deg,#16202e,#10161f)}}
+.gate-card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 20px;text-align:center;box-shadow:0 8px 30px rgba(20,30,50,.12)}
+.gate-card img{width:100%;max-width:300px;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-bottom:14px;background:#d4dfee}
+.gate-card h1{margin:0 0 4px;font-size:22px}
+.gate-card p{margin:0 0 18px;color:var(--muted);font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-weight:600;cursor:pointer}
+@media (prefers-color-scheme: dark){.btn{color:#10161f}}
+.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:default}
+#gateMsg{margin-top:12px;color:var(--err);font-size:14px;min-height:20px}
+
+/* app */
+#app{display:flex;flex-direction:column;height:100dvh;max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 16px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+header img{width:40px;height:40px;border-radius:12px;object-fit:cover}
+header .title{flex:1;min-width:0}
+header .title b{display:block;font-size:16px;line-height:1.2}
+header .title span{font-size:12px;color:var(--muted)}
+.dotwrap{position:relative;display:inline-flex}
+.dot{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--green);color:#052e16;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--card);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@media (prefers-reduced-motion: reduce){.dot{animation:none}}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:18px}
+#thread{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:420px}
+.empty h2{margin:0 0 6px;color:var(--ink);font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:14px}
+.row{display:flex;flex-direction:column;gap:6px;max-width:92%}
+.row.me{align-self:flex-end;align-items:flex-end}
+.row.bot{align-self:flex-start}
+.bubble{padding:10px 14px;border-radius:16px;overflow-wrap:anywhere;word-break:break-word}
+.me .bubble{background:var(--me);color:var(--me-ink);border-bottom-right-radius:4px;white-space:pre-wrap}
+.bot .bubble{background:var(--bot);border:1px solid var(--line);border-bottom-left-radius:4px;position:relative}
+.bot .bubble.new{border-color:var(--green);box-shadow:0 0 0 2px rgba(34,197,94,.25)}
+.newtag{display:inline-block;margin-bottom:6px;font-size:11px;font-weight:700;color:#14532d;background:#bbf7d0;border-radius:8px;padding:1px 8px}
+.bubble p{margin:0 0 8px}.bubble p:last-child{margin-bottom:0}
+.bubble ul,.bubble ol{margin:0 0 8px;padding-left:22px}
+.bubble h3,.bubble h4{margin:8px 0 4px;font-size:16px}
+.bubble a{color:var(--brand2);word-break:break-all}
+.bubble code{background:var(--chip);padding:1px 5px;border-radius:6px;font-size:.92em}
+.meta{font-size:11px;color:var(--muted)}
+.thinking{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--brand);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation-duration:3s}}
+.err{color:var(--err)}
+.draft{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:8px;overflow:hidden}
+.draft .dh{padding:8px 12px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--chip)}
+.draft pre{margin:0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.draft .da{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
+.draft .da button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
+.draft .da button.main{background:var(--brand);color:#fff;border-color:var(--brand)}
+@media (prefers-color-scheme: dark){.draft .da button.main{color:#10161f}}
+#banner{padding:8px 16px;font-size:13px;text-align:center;background:#fef3c7;color:#78350f}
+footer{padding:10px 16px max(10px,env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.compose{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;resize:none;max-height:150px;min-height:48px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);line-height:1.35}
+textarea:focus-visible,.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-visible,.draft button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+#send{min-width:68px}
+.hint{margin:6px 2px 0;font-size:12px;color:var(--muted)}
+#menu{position:absolute;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 52px);z-index:5;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#menu button{display:block;width:100%;text-align:left;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;cursor:pointer}
+#menu button:hover{background:var(--chip)}
+#menu small{display:block;padding:4px 12px 8px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+
+<section id="gate">
+  <div class="gate-card">
+    <img src="alek.gif" alt="" width="300" height="169">
+    <h1>Aleksander's Assistant</h1>
+    <p>Private. Sign in with your Google account to open it.</p>
+    <button class="btn" id="signin" type="button">Sign in with Google</button>
+    <div id="gateMsg" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<main id="app" class="hide">
+  <header>
+    <img src="icon-192.png" alt="" width="40" height="40">
+    <div class="title"><b>Aleksander's Assistant</b><span id="who">Ready when you are</span></div>
+    <span class="dotwrap" id="dotwrap"><button class="iconbtn" id="menuBtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false">&#9776;</button><span class="dot hide" id="dot" aria-label="New answers waiting">0</span></span>
+  </header>
+  <div id="menu" class="hide" role="menu">
+    <button type="button" id="enableAlerts" role="menuitem">Turn on answer alerts</button>
+    <small id="alertState"></small>
+    <button type="button" id="signout" role="menuitem">Sign out</button>
+  </div>
+  <div id="banner" class="hide" role="status"></div>
+  <div id="thread" aria-live="polite"></div>
+  <footer>
+    <div class="compose">
+      <textarea id="box" rows="1" maxlength="6000" placeholder="Ask me anything, or paste a message you want answered" aria-label="Message"></textarea>
+      <button class="btn" id="send" type="button">Send</button>
+    </div>
+    <p class="hint">Ask me to go find something, then come back: a green dot shows when it is ready. I write drafts; you send them.</p>
+  </footer>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+
+const API = "https://webswan-billing.netlify.app/.netlify/functions/alek-assistant";
+const app = initializeApp({ apiKey: "AIzaSyBxuPZnF8rSZPkmoeqNR_9PQtFUJNKU3JM", authDomain: "webswan-gigoia-task.firebaseapp.com", projectId: "webswan-gigoia-task", appId: "1:970866236717:web:63ddb5c2557d083b8bc7a4" });
+const auth = getAuth(app);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+let turns = [], unseen = 0, pending = 0, timer = null, busy = false, shownNew = new Set(), seenTimer = null;
+
+/* ---------- sign in ---------- */
+$("signin").onclick = async () => {
+  $("gateMsg").textContent = ""; $("signin").disabled = true;
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) {
+    if (e && /popup|cancel|blocked/i.test(String(e.code || e.message))) {
+      try { await signInWithRedirect(auth, new GoogleAuthProvider()); return; } catch {}
+    }
+    $("gateMsg").textContent = "Sign-in did not finish. Please try again.";
+  }
+  $("signin").disabled = false;
+};
+getRedirectResult(auth).catch(() => {});
+$("signout").onclick = async () => { closeMenu(); await signOut(auth); };
+onAuthStateChanged(auth, (u) => {
+  if (u) { $("gate").classList.add("hide"); $("app").classList.remove("hide"); $("who").textContent = u.displayName ? "Hi " + u.displayName.split(" ")[0] : "Ready when you are"; start(); }
+  else { stop(); $("app").classList.add("hide"); $("gate").classList.remove("hide"); setBadge(0); }
+});
+
+async function call(body) {
+  const u = auth.currentUser; if (!u) throw new Error("signed out");
+  const token = await u.getIdToken();
+  const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify(body) });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (r.status === 401) { await signOut(auth); $("gateMsg").textContent = "That Google account is not allowed to use this app."; throw new Error("not allowed"); }
+  if (!r.ok) throw new Error(j.error || "Something went wrong.");
+  return j;
+}
+
+/* ---------- small, safe text renderer ---------- */
+function inline(s) {
+  s = esc(s);
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  s = s.replace(/(^|[\s(])((https?:\/\/)[^\s<)]+[^\s<).,;:!?])/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  return s;
+}
+function render(md) {
+  const out = []; let list = null;
+  const close = () => { if (list) { out.push("</" + list + ">"); list = null; } };
+  for (const raw of String(md).split("\n")) {
+    const line = raw.trimEnd();
+    let m;
+    if (!line.trim()) { close(); continue; }
+    if ((m = line.match(/^#{1,4}\s+(.*)$/))) { close(); out.push("<h3>" + inline(m[1]) + "</h3>"); continue; }
+    if ((m = line.match(/^\s*[-*•]\s+(.*)$/))) { if (list !== "ul") { close(); out.push("<ul>"); list = "ul"; } out.push("<li>" + inline(m[1]) + "</li>"); continue; }
+    if ((m = line.match(/^\s*\d+[.)]\s+(.*)$/))) { if (list !== "ol") { close(); out.push("<ol>"); list = "ol"; } out.push("<li>" + inline(m[1]) + "</li>"); continue; }
+    close(); out.push("<p>" + inline(line) + "</p>");
+  }
+  close(); return out.join("");
+}
+
+/* ---------- drafts: ===DRAFT email=== ... ===END=== ---------- */
+const DRAFT = /===DRAFT (email|text|letter)===\n?([\s\S]*?)\n?===END===/gi;
+function splitAnswer(a) {
+  const parts = []; let last = 0, m; DRAFT.lastIndex = 0;
+  while ((m = DRAFT.exec(a))) { if (m.index > last) parts.push({ t: "md", v: a.slice(last, m.index) }); parts.push({ t: "draft", kind: m[1].toLowerCase(), v: m[2].trim() }); last = m.index + m[0].length; }
+  if (last < a.length) parts.push({ t: "md", v: a.slice(last) });
+  return parts;
+}
+function draftCard(kind, body) {
+  const el = document.createElement("div"); el.className = "draft";
+  const label = kind === "email" ? "Email draft" : kind === "text" ? "Text message draft" : "Letter draft";
+  el.innerHTML = '<div class="dh">' + label + '</div><pre></pre><div class="da"></div>';
+  el.querySelector("pre").textContent = body;
+  const da = el.querySelector(".da");
+  const add = (txt, fn, main) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; if (main) b.className = "main"; b.onclick = fn; da.appendChild(b); return b; };
+  const copyBtn = add("Copy", async () => { try { await navigator.clipboard.writeText(body); copyBtn.textContent = "Copied"; } catch { const r = document.createRange(); r.selectNodeContents(el.querySelector("pre")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); copyBtn.textContent = "Press copy"; } setTimeout(() => copyBtn.textContent = "Copy", 1800); }, true);
+  if (kind === "email") add("Open in my email", () => {
+    let subject = "", text = body; const m = body.match(/^Subject:\s*(.*)\n+([\s\S]*)$/i); if (m) { subject = m[1]; text = m[2]; }
+    location.href = "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text.slice(0, 1800));
+  });
+  if (kind === "text") add("Open in Messages", () => { location.href = "sms:?&body=" + encodeURIComponent(body.slice(0, 900)); });
+  if (kind === "letter") add("Print or save as PDF", () => {
+    const f = document.createElement("iframe"); f.style.cssText = "position:fixed;width:0;height:0;border:0"; document.body.appendChild(f);
+    f.contentDocument.open(); f.contentDocument.write('<!doctype html><meta charset="utf-8"><body style="font:12pt/1.5 Georgia,serif;margin:1in;white-space:pre-wrap">' + esc(body) + "</body>"); f.contentDocument.close();
+    f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 4000);
+  });
+  return el;
+}
+
+/* ---------- thread ---------- */
+function fmt(at) { try { return new Date(at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch { return ""; } }
+function paint() {
+  const th = $("thread"); const stick = th.scrollHeight - th.scrollTop - th.clientHeight < 140;
+  th.textContent = "";
+  if (!turns.length) {
+    const e = document.createElement("div"); e.className = "empty";
+    e.innerHTML = "<h2>What do you need today?</h2><div>Job hunting, exam practice, a letter or a reply, a loan or a grant, or a safety check before a job.</div>";
+    const chips = document.createElement("div"); chips.className = "chips";
+    for (const c of ["Quiz me for my electrician exam", "Find electrician jobs near me", "Help me reply to a message", "Safety check before a job"]) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = c; b.onclick = () => { $("box").value = c + (c.startsWith("Quiz") || c.startsWith("Safety") ? ": " : " "); $("box").focus(); }; chips.appendChild(b);
+    }
+    e.appendChild(chips); th.appendChild(e);
+  }
+  for (const t of turns) {
+    const me = document.createElement("div"); me.className = "row me"; const mb = document.createElement("div"); mb.className = "bubble"; mb.textContent = t.ask; me.appendChild(mb); th.appendChild(me);
+    const bot = document.createElement("div"); bot.className = "row bot"; const bb = document.createElement("div"); bb.className = "bubble";
+    if (t.status === "pending") { bb.innerHTML = '<div class="thinking"><span class="spin"></span><span>Working on it. You can leave the app; I will light up a green dot when it is ready.</span></div>'; }
+    else {
+      const isNew = !t.seen; if (isNew) { bb.classList.add("new"); shownNew.add(t.id); const g = document.createElement("span"); g.className = "newtag"; g.textContent = "New"; bb.appendChild(g); }
+      if (t.status === "error") bb.classList.add("err");
+      for (const p of splitAnswer(t.answer || "")) { if (p.t === "md") { const d = document.createElement("div"); d.innerHTML = render(p.v); bb.appendChild(d); } else bb.appendChild(draftCard(p.kind, p.v)); }
+    }
+    bot.appendChild(bb);
+    const meta = document.createElement("div"); meta.className = "meta"; meta.textContent = fmt(t.at) + (t.status === "done" && t.provider === "perplexity" ? " · searched the web" : ""); bot.appendChild(meta);
+    th.appendChild(bot);
+  }
+  if (stick || !th.dataset.once) { th.scrollTop = th.scrollHeight; th.dataset.once = "1"; }
+}
+
+/* ---------- polling, dot, badge ---------- */
+function setBadge(n) {
+  const d = $("dot"); if (n > 0) { d.textContent = n > 9 ? "9+" : String(n); d.classList.remove("hide"); } else d.classList.add("hide");
+  document.title = (n > 0 ? "(" + n + ") " : "") + "Aleksander's Assistant";
+  try { if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch {}
+}
+function banner(msg) { const b = $("banner"); if (msg) { b.textContent = msg; b.classList.remove("hide"); } else b.classList.add("hide"); }
+async function refresh() {
+  if (busy || !auth.currentUser) return; busy = true;
+  try {
+    const r = await call({ action: "list" }); banner("");
+    turns = r.turns; unseen = r.unseen; pending = r.pending; paint(); setBadge(unseen);
+    if (unseen > 0 && document.visibilityState === "visible") { clearTimeout(seenTimer); seenTimer = setTimeout(markSeen, 2500); }
+  } catch (e) { if (String(e.message) !== "not allowed") banner(navigator.onLine ? e.message : "You are offline. I will catch up when you are back."); }
+  busy = false; schedule();
+}
+async function markSeen() {
+  const ids = turns.filter((t) => (t.status === "done" || t.status === "error") && !t.seen).map((t) => t.id); if (!ids.length) return;
+  try { await call({ action: "seen", ids }); turns.forEach((t) => { if (ids.includes(t.id)) t.seen = true; }); unseen = 0; setBadge(0); } catch {}
+}
+function schedule() { clearTimeout(timer); if (!auth.currentUser) return; timer = setTimeout(refresh, pending > 0 ? 2500 : (document.visibilityState === "visible" ? 20000 : 60000)); }
+function start() { refresh(); prefillShared(); updateAlertState(); }
+function stop() { clearTimeout(timer); turns = []; }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+window.addEventListener("online", refresh);
+
+/* ---------- sending ---------- */
+async function send() {
+  const box = $("box"); const text = box.value.trim(); if (!text) return;
+  $("send").disabled = true;
+  try { await call({ action: "send", text }); box.value = ""; autosize(); await refresh(); }
+  catch (e) { banner(e.message || "Could not send. Please try again."); }
+  $("send").disabled = false;
+}
+$("send").onclick = send;
+$("box").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { e.preventDefault(); send(); } });
+function autosize() { const b = $("box"); b.style.height = "auto"; b.style.height = Math.min(b.scrollHeight, 150) + "px"; }
+$("box").addEventListener("input", autosize);
+
+/* share a message from another app straight into the assistant (Android: Share > Aleksander's Assistant) */
+function prefillShared() {
+  const p = new URLSearchParams(location.search); const shared = [p.get("title"), p.get("text"), p.get("url")].filter(Boolean).join("\n").trim();
+  if (shared) { $("box").value = "Please help me answer this:\n\n" + shared.slice(0, 5500); autosize(); history.replaceState(null, "", location.pathname); $("box").focus(); }
+}
+
+/* ---------- menu + alerts ---------- */
+const closeMenu = () => { $("menu").classList.add("hide"); $("menuBtn").setAttribute("aria-expanded", "false"); };
+$("menuBtn").onclick = () => { const m = $("menu"); const open = m.classList.toggle("hide") === false; $("menuBtn").setAttribute("aria-expanded", String(open)); };
+document.addEventListener("click", (e) => { if (!e.target.closest("#menu") && !e.target.closest("#menuBtn")) closeMenu(); });
+function updateAlertState() {
+  const s = $("alertState");
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) { s.textContent = "Alerts need the app added to your home screen (iPhone) or a newer browser."; return; }
+  s.textContent = Notification.permission === "granted" ? "Alerts are on for this phone." : Notification.permission === "denied" ? "Alerts are blocked in your phone settings." : "Get a buzz when an answer is ready.";
+}
+$("enableAlerts").onclick = async () => {
+  const s = $("alertState");
+  try {
+    const reg = await navigator.serviceWorker.ready; const perm = await Notification.requestPermission(); if (perm !== "granted") { updateAlertState(); return; }
+    const { publicKey } = await call({ action: "push_key" });
+    const pad = "=".repeat((4 - publicKey.length % 4) % 4); const raw = atob((publicKey + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    const key = Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    await call({ action: "push_subscribe", subscription: sub.toJSON() }); s.textContent = "Alerts are on for this phone.";
+  } catch (e) { s.textContent = "Could not turn on alerts here. The green dot still works when the app is open."; }
+};
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+autosize();
+</script>
+</body>
+</html>

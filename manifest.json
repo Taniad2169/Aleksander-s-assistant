@@ -1,7 +1,7 @@
 {
   "name": "Aleksander's Assistant",
   "short_name": "Alek Assist",
-  "description": "Aleksander's personal research and paperwork assistant: jobs and resumes, loans, funding, consumer help and any search.",
+  "description": "Aleksander's private assistant: job search, electrician exam prep and job-site safety, letters, emails and texts, loans and grants.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -27,5 +27,19 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "./",
+  "categories": [
+    "productivity",
+    "education"
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
 }
