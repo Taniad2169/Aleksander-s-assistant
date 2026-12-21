@@ -42,7 +42,33 @@ button,textarea{font:inherit;color:inherit}
 #gateMsg{margin-top:12px;color:var(--err);font-size:14px;min-height:20px}
 
 /* app */
-#app{display:flex;flex-direction:column;height:100dvh;max-width:760px;margin:0 auto}
+#app{display:flex;height:100dvh;max-width:1100px;margin:0 auto;position:relative}
+#side{width:290px;flex:none;display:flex;flex-direction:column;background:var(--card);border-right:1px solid var(--line);min-height:0}
+#side .sh{display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid var(--line)}
+#side .sh b{flex:1;font-size:16px}
+#chatlist{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px}
+.ci{display:flex;align-items:center;gap:6px;border-radius:12px;border:1px solid transparent}
+.ci.cur{background:var(--chip);border-color:var(--line)}
+.ci .open{flex:1;min-width:0;text-align:left;background:transparent;border:0;padding:8px 10px;cursor:pointer;min-height:48px;border-radius:12px}
+.ci .t{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci .d{display:block;font-size:12px;color:var(--muted)}
+.ci .n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--green);color:#052e16;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ci .del{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:16px}
+.ci .del:hover{background:var(--chip);color:var(--err)}
+#side .sf{padding:10px 12px max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#side .sf button.link{display:block;width:100%;text-align:left;min-height:44px;padding:0 6px;border:0;background:transparent;cursor:pointer;border-radius:10px;color:var(--ink)}
+#side .sf button.link:hover{background:var(--chip)}
+#side .sf small{display:block;padding:0 6px 6px;color:var(--muted);font-size:12px}
+#main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
+#scrim{display:none}
+@media (max-width: 859px){
+  #side{position:fixed;z-index:20;left:0;top:0;bottom:0;width:min(86vw,320px);transform:translateX(-102%);transition:transform .2s ease;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  #app.sideopen #side{transform:none}
+  #app.sideopen #scrim{display:block;position:fixed;inset:0;z-index:15;background:rgba(10,15,25,.45)}
+  .wideonly{display:none!important}
+}
+@media (min-width: 860px){ .narrowonly{display:none!important} }
+@media (prefers-reduced-motion: reduce){#side{transition:none}}
 header{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 16px 10px;background:var(--card);border-bottom:1px solid var(--line)}
 header img{width:40px;height:40px;border-radius:12px;object-fit:cover}
 header .title{flex:1;min-width:0}
@@ -94,10 +120,6 @@ textarea:focus-visible,.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-vis
 #mic.on{background:#dc2626;color:#fff;animation:pulse 1.2s ease-in-out infinite}
 .listen{margin-top:8px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px}
 .hint{margin:6px 2px 0;font-size:12px;color:var(--muted)}
-#menu{position:absolute;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 52px);z-index:5;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
-#menu button{display:block;width:100%;text-align:left;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;cursor:pointer}
-#menu button:hover{background:var(--chip)}
-#menu small{display:block;padding:4px 12px 8px;color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
@@ -112,28 +134,37 @@ textarea:focus-visible,.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-vis
   </div>
 </section>
 
-<main id="app" class="hide">
-  <header>
-    <img src="icon-192.png" alt="" width="40" height="40">
-    <div class="title"><b>Aleksander's Assistant</b><span id="who">Ready when you are</span></div>
-    <span class="dotwrap" id="dotwrap"><button class="iconbtn" id="menuBtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false">&#9776;</button><span class="dot hide" id="dot" aria-label="New answers waiting">0</span></span>
-  </header>
-  <div id="menu" class="hide" role="menu">
-    <button type="button" id="enableAlerts" role="menuitem">Turn on answer alerts</button>
-    <small id="alertState"></small>
-    <button type="button" id="signout" role="menuitem">Sign out</button>
-  </div>
-  <div id="banner" class="hide" role="status"></div>
-  <div id="thread" aria-live="polite"></div>
-  <footer>
-    <div class="compose">
-      <textarea id="box" rows="1" maxlength="6000" placeholder="Ask me anything, or paste a message you want answered" aria-label="Message"></textarea>
-      <button class="btn ghost hide" id="mic" type="button" aria-label="Speak your message" aria-pressed="false">&#127908;</button>
-      <button class="btn" id="send" type="button">Send</button>
+<div id="app" class="hide">
+  <aside id="side" aria-label="Your chats">
+    <div class="sh"><b>Chats</b><button class="iconbtn narrowonly" id="closeSide" type="button" aria-label="Close chat list">&#10005;</button></div>
+    <div style="padding:10px 8px 0"><button class="btn" id="newChat" type="button" style="width:100%">+ New chat</button></div>
+    <div id="chatlist"></div>
+    <div class="sf">
+      <button class="link" type="button" id="enableAlerts">Turn on answer alerts</button>
+      <small id="alertState"></small>
+      <button class="link" type="button" id="signout">Sign out</button>
     </div>
-    <p class="hint">Tap the mic to talk instead of typing. Ask me to go find something, then come back: a green dot shows when it is ready. I write drafts; you send them.</p>
-  </footer>
-</main>
+  </aside>
+  <div id="scrim"></div>
+  <main id="main">
+    <header>
+      <span class="dotwrap narrowonly"><button class="iconbtn" id="sideBtn" type="button" aria-label="Open chat list">&#9776;</button><span class="dot hide" id="dot" aria-label="New answers waiting">0</span></span>
+      <img src="icon-192.png" alt="" width="40" height="40">
+      <div class="title"><b id="ctitle">Aleksander's Assistant</b><span id="who">Ready when you are</span></div>
+      <button class="iconbtn" id="newChat2" type="button" aria-label="New chat">&#65291;</button>
+    </header>
+    <div id="banner" class="hide" role="status"></div>
+    <div id="thread" aria-live="polite"></div>
+    <footer>
+      <div class="compose">
+        <textarea id="box" rows="1" maxlength="6000" placeholder="Ask me anything, or paste a message you want answered" aria-label="Message"></textarea>
+        <button class="btn ghost hide" id="mic" type="button" aria-label="Speak your message" aria-pressed="false">&#127908;</button>
+        <button class="btn" id="send" type="button">Send</button>
+      </div>
+      <p class="hint">Tap the mic to talk instead of typing. Ask me to go find something, then come back: a green dot shows when it is ready. I write drafts; you send them.</p>
+    </footer>
+  </main>
+</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
@@ -145,7 +176,7 @@ const auth = getAuth(app);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-let turns = [], unseen = 0, pending = 0, timer = null, busy = false, shownNew = new Set(), seenTimer = null;
+let turns = [], chats = [], chat = null, sig = "", pending = 0, totalUnseen = 0, timer = null, busy = false, seenTimer = null, lastChatsAt = 0;
 
 /* ---------- sign in ---------- */
 $("signin").onclick = async () => {
@@ -160,7 +191,7 @@ $("signin").onclick = async () => {
   $("signin").disabled = false;
 };
 getRedirectResult(auth).catch(() => {});
-$("signout").onclick = async () => { closeMenu(); await signOut(auth); };
+$("signout").onclick = async () => { closeSide(); await signOut(auth); };
 onAuthStateChanged(auth, (u) => {
   if (u) { $("gate").classList.add("hide"); $("app").classList.remove("hide"); $("who").textContent = u.displayName ? "Hi " + u.displayName.split(" ")[0] : "Ready when you are"; start(); }
   else { stop(); $("app").classList.add("hide"); $("gate").classList.remove("hide"); setBadge(0); }
@@ -233,7 +264,7 @@ function fmt(at) { try { return new Date(at).toLocaleString([], { month: "short"
 function paint() {
   const th = $("thread"); const stick = th.scrollHeight - th.scrollTop - th.clientHeight < 140;
   th.textContent = "";
-  if (!turns.length) {
+  if (!turns.length && !pending) {
     const e = document.createElement("div"); e.className = "empty";
     e.innerHTML = "<h2>What do you need today?</h2><div>Job hunting, exam practice, a letter or a reply, a loan or a grant, or a safety check before a job.</div>";
     const chips = document.createElement("div"); chips.className = "chips";
@@ -247,7 +278,7 @@ function paint() {
     const bot = document.createElement("div"); bot.className = "row bot"; const bb = document.createElement("div"); bb.className = "bubble";
     if (t.status === "pending") { bb.innerHTML = '<div class="thinking"><span class="spin"></span><span>Working on it. You can leave the app; I will light up a green dot when it is ready.</span></div>'; }
     else {
-      const isNew = !t.seen; if (isNew) { bb.classList.add("new"); shownNew.add(t.id); const g = document.createElement("span"); g.className = "newtag"; g.textContent = "New"; bb.appendChild(g); }
+      const isNew = !t.seen; if (isNew) { bb.classList.add("new"); const g = document.createElement("span"); g.className = "newtag"; g.textContent = "New"; bb.appendChild(g); }
       if (t.status === "error") bb.classList.add("err");
       for (const p of splitAnswer(t.answer || "")) { if (p.t === "md") { const d = document.createElement("div"); d.innerHTML = render(p.v); bb.appendChild(d); } else bb.appendChild(draftCard(p.kind, p.v)); }
     }
@@ -261,35 +292,70 @@ function paint() {
 
 /* ---------- polling, dot, badge ---------- */
 function setBadge(n) {
-  const d = $("dot"); if (n > 0) { d.textContent = n > 9 ? "9+" : String(n); d.classList.remove("hide"); } else d.classList.add("hide");
+  const d = $("dot"); const other = chats.reduce((k, c) => k + (c.id === chat ? 0 : c.unseen), 0);
+  if (other > 0) { d.textContent = other > 9 ? "9+" : String(other); d.classList.remove("hide"); } else d.classList.add("hide");
   document.title = (n > 0 ? "(" + n + ") " : "") + "Aleksander's Assistant";
   try { if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch {}
 }
 function banner(msg) { const b = $("banner"); if (msg) { b.textContent = msg; b.classList.remove("hide"); } else b.classList.add("hide"); }
-async function refresh() {
+
+function paintChats() {
+  const box = $("chatlist"); box.textContent = "";
+  if (!chats.length) { const p = document.createElement("p"); p.className = "meta"; p.style.padding = "10px"; p.textContent = "Your chats will show up here so you can come back to them."; box.appendChild(p); return; }
+  for (const c of chats) {
+    const row = document.createElement("div"); row.className = "ci" + (c.id === chat ? " cur" : "");
+    const open = document.createElement("button"); open.type = "button"; open.className = "open";
+    const t = document.createElement("span"); t.className = "t"; t.textContent = c.title; const d = document.createElement("span"); d.className = "d"; d.textContent = fmt(c.last) + (c.pending ? " · working" : "");
+    open.appendChild(t); open.appendChild(d); open.onclick = () => openChat(c.id);
+    row.appendChild(open);
+    if (c.unseen > 0) { const n = document.createElement("span"); n.className = "n"; n.textContent = c.unseen; n.setAttribute("aria-label", c.unseen + " new"); row.appendChild(n); }
+    const del = document.createElement("button"); del.type = "button"; del.className = "del"; del.textContent = "\u2715"; del.setAttribute("aria-label", "Delete chat " + c.title);
+    del.onclick = async () => { if (!confirm("Delete this chat?\n\n" + c.title)) return; try { await call({ action: "delete_chat", chat: c.id }); if (chat === c.id) { chat = null; turns = []; pending = 0; sig = ""; paint(); titleNow(); } await loadChats(); } catch (e) { banner(e.message); } };
+    row.appendChild(del); box.appendChild(row);
+  }
+}
+function titleNow() { const c = chats.find((x) => x.id === chat); $("ctitle").textContent = c ? c.title : "Aleksander's Assistant"; }
+async function loadChats() { const r = await call({ action: "chats" }); chats = r.chats; totalUnseen = r.unseen; lastChatsAt = Date.now(); paintChats(); titleNow(); setBadge(totalUnseen); return r; }
+async function loadChat() {
+  if (!chat) { turns = []; pending = 0; paint(); return; }
+  const r = await call({ action: "list", chat }); turns = r.turns; pending = r.pending; paint();
+  if (r.unseen > 0 && document.visibilityState === "visible") { clearTimeout(seenTimer); seenTimer = setTimeout(markSeen, 2500); }
+}
+// One cheap check (marker keys only). Only when something changed do we reload the open chat and the list.
+async function tick(force) {
   if (busy || !auth.currentUser) return; busy = true;
   try {
-    const r = await call({ action: "list" }); banner("");
-    turns = r.turns; unseen = r.unseen; pending = r.pending; paint(); setBadge(unseen);
-    if (unseen > 0 && document.visibilityState === "visible") { clearTimeout(seenTimer); seenTimer = setTimeout(markSeen, 2500); }
+    const st = await call({ action: "status" }); banner("");
+    const nsig = st.unseen + "/" + st.pending + "/" + JSON.stringify(st.byChat);
+    if (force || nsig !== sig || st.pending > 0 || Date.now() - lastChatsAt > 60000) { sig = nsig; await loadChats(); await loadChat(); }
+    pendingAny = st.pending;
   } catch (e) { if (String(e.message) !== "not allowed") banner(navigator.onLine ? e.message : "You are offline. I will catch up when you are back."); }
   busy = false; schedule();
 }
+let pendingAny = 0;
 async function markSeen() {
-  const ids = turns.filter((t) => (t.status === "done" || t.status === "error") && !t.seen).map((t) => t.id); if (!ids.length) return;
-  try { await call({ action: "seen", ids }); turns.forEach((t) => { if (ids.includes(t.id)) t.seen = true; }); unseen = 0; setBadge(0); } catch {}
+  if (!chat || document.visibilityState !== "visible") return;
+  try { await call({ action: "seen", chat }); turns.forEach((t) => { t.seen = true; }); await loadChats(); sig = ""; } catch {}
 }
-function schedule() { clearTimeout(timer); if (!auth.currentUser) return; timer = setTimeout(refresh, pending > 0 ? 2500 : (document.visibilityState === "visible" ? 20000 : 60000)); }
-function start() { refresh(); prefillShared(); updateAlertState(); }
-function stop() { clearTimeout(timer); turns = []; }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
-window.addEventListener("online", refresh);
+function schedule() { clearTimeout(timer); if (!auth.currentUser) return; timer = setTimeout(() => tick(false), pendingAny > 0 ? 2500 : (document.visibilityState === "visible" ? 20000 : 60000)); }
+function start() { chat = null; sig = ""; tick(true); prefillShared(); updateAlertState(); }
+function stop() { clearTimeout(timer); turns = []; chats = []; chat = null; }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") tick(true); });
+window.addEventListener("online", () => tick(true));
+
+/* ---------- chats: open, new, side panel ---------- */
+const closeSide = () => { $("app").classList.remove("sideopen"); $("sideBtn").setAttribute("aria-expanded", "false"); };
+$("sideBtn").onclick = () => { const open = $("app").classList.toggle("sideopen"); $("sideBtn").setAttribute("aria-expanded", String(open)); };
+$("closeSide").onclick = closeSide; $("scrim").onclick = closeSide;
+async function openChat(id) { chat = id; closeSide(); document.getElementById("thread").dataset.once = ""; sig = ""; titleNow(); paintChats(); await loadChat(); }
+function newChat() { chat = null; turns = []; pending = 0; closeSide(); $("thread").dataset.once = ""; paint(); paintChats(); titleNow(); $("box").focus(); }
+$("newChat").onclick = newChat; $("newChat2").onclick = newChat;
 
 /* ---------- sending ---------- */
 async function send() {
   const box = $("box"); const text = box.value.trim(); if (!text) return;
   $("send").disabled = true;
-  try { await call({ action: "send", text }); box.value = ""; autosize(); await refresh(); }
+  try { const r = await call({ action: "send", text, chat }); chat = r.chat; box.value = ""; autosize(); sig = ""; await tick(true); }
   catch (e) { banner(e.message || "Could not send. Please try again."); }
   $("send").disabled = false;
 }
@@ -304,10 +370,7 @@ function prefillShared() {
   if (shared) { $("box").value = "Please help me answer this:\n\n" + shared.slice(0, 5500); autosize(); history.replaceState(null, "", location.pathname); $("box").focus(); }
 }
 
-/* ---------- menu + alerts ---------- */
-const closeMenu = () => { $("menu").classList.add("hide"); $("menuBtn").setAttribute("aria-expanded", "false"); };
-$("menuBtn").onclick = () => { const m = $("menu"); const open = m.classList.toggle("hide") === false; $("menuBtn").setAttribute("aria-expanded", String(open)); };
-document.addEventListener("click", (e) => { if (!e.target.closest("#menu") && !e.target.closest("#menuBtn")) closeMenu(); });
+/* ---------- alerts ---------- */
 function updateAlertState() {
   const s = $("alertState");
   if (!("serviceWorker" in navigator) || !("PushManager" in window)) { s.textContent = "Alerts need the app added to your home screen (iPhone) or a newer browser."; return; }
