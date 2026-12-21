@@ -1070,6 +1070,27 @@ async function prepLip(img) {
   const cx = (P[48].x + P[54].x) / 2, mw = Math.hypot(P[54].x - P[48].x, P[54].y - P[48].y), yt = P[62].y, yb = P[66].y, chin = P[8].y;
   return { base, cx, mw, yt, yb, y1: Math.min(S - 1, chin + (chin - yb) * 0.5) };
 }
+
+/* script timeline: the mouth opens once per syllable, pauses at commas and full stops, words show as captions */
+const VOWAMP = { a: 1, o: 0.85, u: 0.7, e: 0.65, i: 0.5, y: 0.5 };
+function wordSylls(w) {
+  const x = w.toLowerCase().replace(/[^a-z0-9]/g, ""); if (!x) return [];
+  if (/^[0-9]+$/.test(x)) return x.split("").map(() => 0.8);
+  let y = x; if (/[^aeiouy]e$/.test(y) && !/[^aeiouy]le$/.test(y)) y = y.slice(0, -1);
+  return (y.match(/[aeiouy]+/g) || ["a"]).map((v) => VOWAMP[v[0]] || 0.7);
+}
+function lipTimeline(text) {
+  const words = String(text).trim().split(/\s+/).filter(Boolean), caps = []; let chunk = [];
+  words.forEach((w, i) => { chunk.push(i); if (chunk.length >= 4 || /[.,;:!?]$/.test(w) || i === words.length - 1) { caps.push(chunk); chunk = []; } });
+  const capOf = (i) => { const c = caps.find((c) => c.includes(i)) || []; return c.map((j) => words[j]).join(" "); };
+  const tl = []; const push = (open, cap) => tl.push({ open, cap });
+  push(0, ""); push(0, "");
+  words.forEach((w, i) => {
+    const cap = capOf(i); wordSylls(w).forEach((a, k) => { const amp = a * (0.85 + 0.15 * (((i + k) * 7) % 3) / 2); push(amp, cap); push(amp * 0.2, cap); });
+    push(0, cap); if (/[,;:]$/.test(w)) push(0, cap); else if (/[.!?]$/.test(w)) { push(0, cap); push(0, cap); push(0, cap); }
+  });
+  push(0, ""); push(0, ""); return tl;
+}
 const LIPSEQ = [0, 0.45, 0.9, 0.35, 0.7, 0.15, 0.85, 0.5, 1, 0.25, 0.6, 0.95, 0.3, 0.7, 0.1, 0];
 function drawLip(ctx, S, L, open, bob) {
   ctx.drawImage(L.base, 0, bob); if (open < 0.6) return;
@@ -1093,8 +1114,8 @@ function gifFrame(ctx, S, style, t, o) {
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.clip(); drawCover(ctx, o.img, cx - r, cy - r, 2 * r, 2 * r); ctx.restore();
     caption(o.text, S * 0.84, S * 0.075, o.fg);
   } else if (style === "lipsync") {
-    drawLip(ctx, S, o.lip, o.lip.mw * 0.2 * LIPSEQ[Math.floor(t * LIPSEQ.length) % LIPSEQ.length], Math.sin(t * TAU) * 1.5);
-    drawBand(ctx, S, S, o.text.trim(), "bottom", "#ffffff", Math.round(S * 0.075));
+    if (o.cur) { drawLip(ctx, S, o.lip, o.lip.mw * 0.2 * o.cur.open, 0); if (o.cur.cap) drawBand(ctx, S, S, o.cur.cap, "bottom", "#ffffff", Math.round(S * 0.075)); }
+    else { drawLip(ctx, S, o.lip, o.lip.mw * 0.2 * LIPSEQ[Math.floor(t * LIPSEQ.length) % LIPSEQ.length], Math.sin(t * TAU) * 1.5); drawBand(ctx, S, S, o.text.trim(), "bottom", "#ffffff", Math.round(S * 0.075)); }
   } else if (style === "zoom") {
     drawCover(ctx, o.img, 0, 0, S, S, 1 + 0.25 * (0.5 - 0.5 * Math.cos(t * TAU)));
     drawBand(ctx, S, S, o.text, "bottom", "#ffffff", Math.round(S * 0.075));
@@ -1109,14 +1130,25 @@ function gifFrame(ctx, S, style, t, o) {
     const lines = wrapText(ctx, o.text, S * 0.88); caption(o.text, S / 2 - ((lines.length - 1) * size * 1.2) / 2, size, on ? o.fg : o.bg);
   }
 }
-const gifErr = (e) => e && e.message === "noface" ? "I could not find a clear face. Use a photo facing the camera, with good light." : "Could not make the GIF. It needs an internet connection the first time.";
+const gifErr = (e) => e && e.message === "toolong" ? "That script is too long for a GIF. Keep it to about 35 words." : e && e.message === "noface" ? "I could not find a clear face. Use a photo facing the camera, with good light." : "Could not make the GIF. It needs an internet connection the first time.";
 async function encodeGif(st, o, say) {
   const { GIFEncoder, quantize, applyPalette } = await import("https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js");
   if (st === "lipsync") { say("Finding the face (first time takes a moment)..."); o.lip = await prepLip(o.img); }
-  const S = 480, N = 16, cv = document.createElement("canvas"); cv.width = cv.height = S; const ctx = cv.getContext("2d", { willReadFrequently: true }), enc = GIFEncoder();
+  const S = 480, cv = document.createElement("canvas"); cv.width = cv.height = S; const ctx = cv.getContext("2d", { willReadFrequently: true }), enc = GIFEncoder();
+  const script = st === "lipsync" && String(o.text).trim().length > 0, tl = script ? lipTimeline(o.text) : null, N = script ? tl.length : 16;
+  if (script && N > 150) throw new Error("toolong");
+  let gpal = null, prev = null;
+  if (script) { const grab = (open) => { o.cur = { open, cap: "" }; gifFrame(ctx, S, st, 0, o); return ctx.getImageData(0, 0, S, S).data; }; const a = grab(0), c = grab(1), both = new Uint8ClampedArray(a.length * 2); both.set(a); both.set(c, a.length); gpal = quantize(both, 127); gpal.push([0, 0, 0]); }
   for (let i = 0; i < N; i++) {
-    gifFrame(ctx, S, st, i / N, o); const { data } = ctx.getImageData(0, 0, S, S); const pal = quantize(data, 96);
-    enc.writeFrame(applyPalette(data, pal), S, S, { palette: pal, delay: 90 }); say("Making your GIF... " + (i + 1) + " of " + N); await new Promise((r) => setTimeout(r, 0));
+    if (script) o.cur = tl[i]; gifFrame(ctx, S, st, i / N, o); const { data } = ctx.getImageData(0, 0, S, S);
+    if (script) {
+      const idx = applyPalette(data, gpal);
+      if (i === 0) enc.writeFrame(idx, S, S, { palette: gpal, delay: 100 });
+      else { const out = new Uint8Array(idx.length); for (let k = 0; k < idx.length; k++) out[k] = idx[k] === prev[k] ? 127 : idx[k]; enc.writeFrame(out, S, S, { delay: 100, transparent: true, transparentIndex: 127, dispose: 1 }); }
+      prev = idx;
+    }
+    else { const pal = quantize(data, 96); enc.writeFrame(applyPalette(data, pal), S, S, { palette: pal, delay: 90 }); }
+    say("Making your GIF... " + (i + 1) + " of " + N); if (i % 3 === 2) await new Promise((r) => setTimeout(r, 0));
   }
   enc.finish(); return new Blob([enc.bytes()], { type: "image/gif" });
 }
@@ -1145,7 +1177,7 @@ function paintPoster(cv, size, o, scale) {
 }
 function graphicCard(kind, body) {
   const f = {}; for (const line of body.split("\n")) { const m = line.match(/^\s*(style|size|text|sub|bg|fg)\s*:\s*(.+)$/i); if (m) f[m[1].toLowerCase()] = m[2].trim(); }
-  const o = { text: (f.text || "").slice(0, 120) || " ", sub: (f.sub || "").slice(0, 100), bg: hexOr(f.bg, "#16314f"), fg: hexOr(f.fg, "#ffd84d"), img: null };
+  const o = { text: (f.text || "").slice(0, (f.style || "").toLowerCase() === "lipsync" ? 240 : 120) || " ", sub: (f.sub || "").slice(0, 100), bg: hexOr(f.bg, "#16314f"), fg: hexOr(f.fg, "#ffd84d"), img: null };
   const el = document.createElement("div"); el.className = "meal";
   if (kind === "picture") {
     const size = SIZES[(f.size || "square").toLowerCase().replace("square", "sq")] ? (f.size || "square").toLowerCase().replace("square", "sq") : "sq";
@@ -1184,8 +1216,8 @@ function renderMake() {
     "<input id='mk_text' placeholder='Words on the picture (optional)' maxlength='120' aria-label='Words on the picture'>" +
     "<div class='trow'><select id='mk_pos' aria-label='Where the words go'><option value='bottom'>Words at bottom</option><option value='center'>Words in middle</option><option value='top'>Words at top</option></select><select id='mk_tcolor' aria-label='Word color'><option value='#ffffff'>White words</option><option value='#ffd84d'>Yellow words</option><option value='#9fd8ff'>Light blue words</option></select></div>" +
     "<label>Word size<input type='range' id='mk_tsize' min='4' max='12' step='0.5' value='7'></label><button class='sm main' id='mk_save' type='button'>Save or share picture</button><p class='tnote' id='mk_msg' role='status'></p></div>" +
-    "<div id='mk_gif' class='tp hide'><select id='mk_gstyle' aria-label='GIF style'><option value='avatar'>Avatar: your photo in a circle, bouncing</option><option value='zoom'>Photo that slowly zooms, with words</option><option value='lipsync'>Talking photo: lips move, no sound (front-facing photo)</option><option value='slide'>Words that slide in</option><option value='blink'>Blinking banner</option></select>" +
-    "<label>Photo (for avatar, zoom, or slide)<input type='file' id='mk_gfile' accept='image/*'></label><input id='mk_gtext' placeholder='Words (like: Reid Electric, now booking)' maxlength='80' aria-label='GIF words'>" +
+    "<div id='mk_gif' class='tp hide'><select id='mk_gstyle' aria-label='GIF style'><option value='avatar'>Avatar: your photo in a circle, bouncing</option><option value='zoom'>Photo that slowly zooms, with words</option><option value='lipsync'>Talking photo: the lips say your script, no sound (front-facing photo)</option><option value='slide'>Words that slide in</option><option value='blink'>Blinking banner</option></select>" +
+    "<label>Photo (for avatar, zoom, or slide)<input type='file' id='mk_gfile' accept='image/*'></label><input id='mk_gtext' placeholder='Words (for a talking photo: the script, up to about 35 words)' maxlength='240' aria-label='GIF words'>" +
     "<div class='trow'><label style='flex:1'>Background<input type='color' id='mk_gbg' value='#16314f'></label><label style='flex:1'>Words and ring<input type='color' id='mk_gfg' value='#ffd84d'></label></div>" +
     "<button class='sm main' id='mk_gmake' type='button'>Make my GIF</button><p class='tnote' id='mk_gmsg' role='status'></p><img id='mk_gprev' class='gifprev hide' alt='Your GIF'><button class='sm main hide' id='mk_gsave' type='button'>Save or share GIF</button></div>" +
     "<p class='tnote'>Your pictures stay on this phone. Nothing is uploaded. Square GIFs work best on social media.</p>";
