@@ -194,6 +194,11 @@ textarea:focus-visible,.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-vis
 #cmenu a,#cmenu button{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:16px;text-decoration:none;cursor:pointer}
 #cmenu a.main{background:var(--brand);color:#fff;border-color:var(--brand)}
 @media (prefers-color-scheme: dark){#cmenu a.main{color:#10161f}}
+#pane_make canvas{width:100%;height:auto;border-radius:12px;background:var(--chip);display:block}
+#pane_make img.gifprev{width:100%;max-width:360px;margin:0 auto;display:block;border-radius:12px}
+#pane_make label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+#pane_make input[type=range]{min-height:34px;padding:0}#pane_make input[type=color]{min-height:46px;padding:2px;width:100%}
+#pane_make input[type=file]{min-height:0;padding:10px;border:1px dashed var(--line);width:100%;background:transparent}
 </style>
 </head>
 <body>
@@ -214,7 +219,7 @@ textarea:focus-visible,.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-vis
     <div style="padding:10px 8px 0"><button class="btn" id="newChat" type="button" style="width:100%">+ New chat</button></div>
     <div id="chatlist"></div>
     <div class="sf">
-      <button class="link" type="button" id="openCalc">&#129518; Tools (calculators, fasting, food log, phone book)</button>
+      <button class="link" type="button" id="openCalc">&#129518; Tools (calculators, fasting, food log, phone book, create)</button>
       <button class="link" type="button" id="enableAlerts">Turn on answer alerts</button>
       <small id="alertState"></small>
       <button class="link" type="button" id="signout">Sign out</button>
@@ -256,6 +261,7 @@ textarea:focus-visible,.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-vis
       <button type="button" role="tab" id="tab_fast" aria-selected="false">Fasting</button>
       <button type="button" role="tab" id="tab_log" aria-selected="false">Food log</button>
       <button type="button" role="tab" id="tab_ppl" aria-selected="false">Phone book</button>
+      <button type="button" role="tab" id="tab_make" aria-selected="false">Create</button>
     </div>
     <div id="pane_cal" role="tabpanel"><div class="fg">
       <label>Sex<select id="c_sex"><option value="m">Male</option><option value="f">Female</option></select></label>
@@ -284,6 +290,7 @@ textarea:focus-visible,.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-vis
     <div id="pane_fast" role="tabpanel" class="hide tp"></div>
     <div id="pane_log" role="tabpanel" class="hide tp"></div>
     <div id="pane_ppl" role="tabpanel" class="hide tp"></div>
+    <div id="pane_make" role="tabpanel" class="hide tp"></div>
     <div id="calcOut" aria-live="polite"></div>
     <button class="btn ghost hide" id="calcSend" type="button">Send these numbers to my chat</button>
   </div>
@@ -754,10 +761,10 @@ const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
 let calcSend = "";
 function calcOut(html, sendText) { const o = $("calcOut"); o.innerHTML = html; calcSend = sendText || ""; $("calcSend").classList.toggle("hide", !sendText); }
 function calcTab(name) {
-  if (!["cal", "bud", "conv", "fast", "log", "ppl"].includes(name)) name = "cal";
-  for (const t of ["cal", "bud", "conv", "fast", "log", "ppl"]) { $("tab_" + t).setAttribute("aria-selected", String(t === name)); $("pane_" + t).classList.toggle("hide", t !== name); }
+  if (!["cal", "bud", "conv", "fast", "log", "ppl", "make"].includes(name)) name = "cal";
+  for (const t of ["cal", "bud", "conv", "fast", "log", "ppl", "make"]) { $("tab_" + t).setAttribute("aria-selected", String(t === name)); $("pane_" + t).classList.toggle("hide", t !== name); }
   clearInterval(fastTimer); calcOut("", ""); try { localStorage.setItem("alekCalcTab", name); } catch {}
-  if (name === "fast") renderFast(); else if (name === "log") renderLog(); else if (name === "ppl") renderPpl();
+  if (name === "fast") renderFast(); else if (name === "log") renderLog(); else if (name === "ppl") renderPpl(); else if (name === "make") renderMake();
 }
 function runCalories() {
   const sex = $("c_sex").value, age = num("c_age"), us = $("c_units").value === "us";
@@ -813,7 +820,7 @@ const calcClose = () => { $("calc").classList.add("hide"); clearInterval(fastTim
 $("openCalc").onclick = calcOpen; $("calcClose").onclick = calcClose;
 $("calc").addEventListener("click", (e) => { if (e.target === $("calc")) calcClose(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("calc").classList.contains("hide")) calcClose(); });
-for (const t of ["cal", "bud", "conv", "fast", "log", "ppl"]) $("tab_" + t).onclick = () => calcTab(t);
+for (const t of ["cal", "bud", "conv", "fast", "log", "ppl", "make"]) $("tab_" + t).onclick = () => calcTab(t);
 $("c_units").onchange = () => { const us = $("c_units").value === "us"; $("c_us").classList.toggle("hide", !us); $("c_metric").classList.toggle("hide", us); $("c_wt_l").textContent = us ? "Weight (lb)" : "Weight (kg)"; };
 $("runCal").onclick = runCalories; $("runBud").onclick = runBudget; $("runConv").onclick = runConv;
 $("v_cat").onchange = () => { fillConv(); calcOut("", ""); }; fillConv();
@@ -991,6 +998,136 @@ function linkContacts(root) {
     }
     frag.appendChild(document.createTextNode(text.slice(last))); node.parentNode.replaceChild(frag, node);
   }
+}
+
+/* ---------- create: edit a photo, make a collage, make a GIF (all on his phone; pictures never leave it) ---------- */
+const SIZES = { sq: [1080, 1080], story: [1080, 1920], wide: [1200, 630] };
+const mk = { mode: "photo", stills: [], gifImg: null, gifBlob: null, gifUrl: "", ready: false, raf: 0 };
+const loadImg = (file) => new Promise((res, rej) => { const u = URL.createObjectURL(file); const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("That file is not a picture I can open.")); i.src = u; });
+function drawCover(ctx, img, x, y, w, h, zoom, px, py) {
+  zoom = zoom || 1; px = px || 0; py = py || 0;
+  const sc = Math.max(w / img.width, h / img.height) * zoom, dw = img.width * sc, dh = img.height * sc;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.drawImage(img, x + (w - dw) / 2 + (px * (dw - w)) / 2, y + (h - dh) / 2 + (py * (dh - h)) / 2, dw, dh); ctx.restore();
+}
+function applyFilter(ctx, W, H, f) {
+  if (f === "none") return; const d = ctx.getImageData(0, 0, W, H), a = d.data;
+  for (let i = 0; i < a.length; i += 4) {
+    let r = a[i], g = a[i + 1], b = a[i + 2]; const y = 0.3 * r + 0.59 * g + 0.11 * b;
+    if (f === "bw") { r = g = b = y; } else if (f === "warm") { r *= 1.08; b *= 0.9; } else if (f === "cool") { r *= 0.92; b *= 1.08; }
+    else if (f === "bright") { r += 28; g += 28; b += 28; } else if (f === "contrast") { r = (r - 128) * 1.28 + 128; g = (g - 128) * 1.28 + 128; b = (b - 128) * 1.28 + 128; }
+    else if (f === "vivid") { r = y + (r - y) * 1.45; g = y + (g - y) * 1.45; b = y + (b - y) * 1.45; }
+    a[i] = r; a[i + 1] = g; a[i + 2] = b;
+  }
+  ctx.putImageData(d, 0, 0);
+}
+function wrapText(ctx, text, maxW) { const lines = []; let cur = ""; for (const w of text.split(/\s+/).filter(Boolean)) { const t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines; }
+function drawBand(ctx, W, H, text, pos, color, size) {
+  if (!String(text).trim()) return; ctx.font = "700 " + size + "px system-ui, -apple-system, Segoe UI, Roboto, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const lines = wrapText(ctx, String(text).trim(), W * 0.88), lh = size * 1.22, bh = lines.length * lh + size * 0.9;
+  const y0 = pos === "top" ? 0 : pos === "center" ? (H - bh) / 2 : H - bh;
+  ctx.fillStyle = "rgba(0,0,0,.52)"; ctx.fillRect(0, y0, W, bh); ctx.fillStyle = color;
+  lines.forEach((l, i) => ctx.fillText(l, W / 2, y0 + size * 0.45 + lh * (i + 0.5)));
+}
+function drawCollage(ctx, W, H, imgs, gap) {
+  const n = Math.min(imgs.length, 6); if (!n) return;
+  const rowsByN = { 1: [1], 2: H > W ? [1, 1] : [2], 3: [1, 2], 4: [2, 2], 5: [2, 3], 6: [3, 3] }[n];
+  const rh = (H - gap * (rowsByN.length + 1)) / rowsByN.length; let k = 0;
+  rowsByN.forEach((cnt, r) => { const cw = (W - gap * (cnt + 1)) / cnt; for (let c = 0; c < cnt; c++) drawCover(ctx, imgs[k++], gap + c * (cw + gap), gap + r * (rh + gap), cw, rh); });
+}
+function paintStill(cv, scale) {
+  const [bw, bh] = SIZES[$("mk_size").value], W = Math.round(bw * scale), H = Math.round(bh * scale); cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  ctx.fillStyle = $("mk_bg").value; ctx.fillRect(0, 0, W, H);
+  if (mk.mode === "photo" && mk.stills[0]) { drawCover(ctx, mk.stills[0], 0, 0, W, H, +$("mk_zoom").value, +$("mk_px").value, +$("mk_py").value); applyFilter(ctx, W, H, $("mk_filter").value); }
+  else if (mk.mode === "collage") drawCollage(ctx, W, H, mk.stills, Math.round(+$("mk_gap").value * scale));
+  drawBand(ctx, W, H, $("mk_text").value, $("mk_pos").value, $("mk_tcolor").value, Math.round(W * (+$("mk_tsize").value / 100)));
+  return ctx;
+}
+const mkRepaint = () => { cancelAnimationFrame(mk.raf); mk.raf = requestAnimationFrame(() => { if (mk.mode !== "gif" && $("mk_cv")) paintStill($("mk_cv"), 0.5); }); };
+async function saveBlob(blob, name) {
+  const f = new File([blob], name, { type: blob.type });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function gifFrame(ctx, S, style, t, o) {
+  ctx.fillStyle = o.bg; ctx.fillRect(0, 0, S, S); const TAU = Math.PI * 2;
+  const caption = (txt, y, size, col) => { ctx.font = "700 " + size + "px system-ui, -apple-system, Segoe UI, Roboto, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = col; wrapText(ctx, txt, S * 0.88).forEach((l, i) => ctx.fillText(l, S / 2, y + i * size * 1.2)); };
+  if (style === "avatar") {
+    const r = S * 0.3 * (1 + 0.05 * Math.sin(t * TAU)), cx = S / 2, cy = S * 0.42 - 12 * Math.abs(Math.sin(t * TAU));
+    ctx.beginPath(); ctx.arc(cx, cy, r + S * 0.028 + S * 0.014 * Math.sin(t * 2 * TAU), 0, TAU); ctx.fillStyle = o.fg; ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.clip(); drawCover(ctx, o.img, cx - r, cy - r, 2 * r, 2 * r); ctx.restore();
+    caption(o.text, S * 0.84, S * 0.075, o.fg);
+  } else if (style === "zoom") {
+    drawCover(ctx, o.img, 0, 0, S, S, 1 + 0.25 * (0.5 - 0.5 * Math.cos(t * TAU)));
+    drawBand(ctx, S, S, o.text, "bottom", "#ffffff", Math.round(S * 0.075));
+  } else if (style === "slide") {
+    const p = Math.min(1, t / 0.4), e = 1 - Math.pow(1 - p, 3);
+    if (o.img) { const r = S * 0.2; ctx.save(); ctx.beginPath(); ctx.arc(S / 2, S * 0.26, r, 0, TAU); ctx.clip(); drawCover(ctx, o.img, S / 2 - r, S * 0.26 - r, 2 * r, 2 * r); ctx.restore(); }
+    ctx.save(); ctx.translate((1 - e) * -S, 0); caption(o.text, o.img ? S * 0.62 : S * 0.45, S * 0.1, o.fg); ctx.restore();
+  } else {
+    const on = Math.floor(t * 4) % 2 === 0; ctx.fillStyle = on ? o.bg : o.fg; ctx.fillRect(0, 0, S, S);
+    let size = S * 0.16; ctx.font = "800 " + size + "px system-ui, sans-serif";
+    while (size > 24 && wrapText(ctx, o.text, S * 0.88).length * size * 1.2 > S * 0.8) { size -= 4; ctx.font = "800 " + size + "px system-ui, sans-serif"; }
+    const lines = wrapText(ctx, o.text, S * 0.88); caption(o.text, S / 2 - ((lines.length - 1) * size * 1.2) / 2, size, on ? o.fg : o.bg);
+  }
+}
+async function makeGif() {
+  const st = $("mk_gstyle").value, msg = $("mk_gmsg"), text = $("mk_gtext").value.trim() || " ";
+  if ((st === "avatar" || st === "zoom") && !mk.gifImg) { msg.textContent = "Pick a photo first for this style."; return; }
+  msg.textContent = "Making your GIF..."; $("mk_gmake").disabled = true;
+  try {
+    const { GIFEncoder, quantize, applyPalette } = await import("https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js");
+    const S = 480, N = 16, cv = document.createElement("canvas"); cv.width = cv.height = S; const ctx = cv.getContext("2d", { willReadFrequently: true });
+    const enc = GIFEncoder(); const o = { text, bg: $("mk_gbg").value, fg: $("mk_gfg").value, img: mk.gifImg };
+    for (let i = 0; i < N; i++) {
+      gifFrame(ctx, S, st, i / N, o); const { data } = ctx.getImageData(0, 0, S, S); const pal = quantize(data, 96);
+      enc.writeFrame(applyPalette(data, pal), S, S, { palette: pal, delay: 90 }); msg.textContent = "Making your GIF... " + (i + 1) + " of " + N; await new Promise((r) => setTimeout(r, 0));
+    }
+    enc.finish(); mk.gifBlob = new Blob([enc.bytes()], { type: "image/gif" });
+    if (mk.gifUrl) URL.revokeObjectURL(mk.gifUrl); mk.gifUrl = URL.createObjectURL(mk.gifBlob);
+    $("mk_gprev").src = mk.gifUrl; $("mk_gprev").classList.remove("hide"); $("mk_gsave").classList.remove("hide"); msg.textContent = "Done. Press and hold or tap Save.";
+  } catch (e) { msg.textContent = "Could not make the GIF. It needs an internet connection the first time. " + (e && e.message ? "" : ""); }
+  $("mk_gmake").disabled = false;
+}
+function renderMake() {
+  const el = $("pane_make"); if (mk.ready) { mkRepaint(); return; }
+  mk.ready = true;
+  el.innerHTML = "<div class='trow' id='mk_modes'><button class='sm main' type='button' data-m='photo'>Edit a photo</button><button class='sm' type='button' data-m='collage'>Collage</button><button class='sm' type='button' data-m='gif'>GIF</button></div>" +
+    "<div id='mk_still' class='tp'><label>Your picture(s)<input type='file' id='mk_files' accept='image/*' multiple></label>" +
+    "<canvas id='mk_cv' aria-label='Preview'></canvas>" +
+    "<div class='trow'><select id='mk_size' aria-label='Size'><option value='sq'>Square</option><option value='story'>Story or reel cover</option><option value='wide'>Wide (banner or link)</option></select>" +
+    "<select id='mk_filter' aria-label='Look'><option value='none'>No filter</option><option value='bw'>Black and white</option><option value='warm'>Warm</option><option value='cool'>Cool</option><option value='bright'>Brighter</option><option value='contrast'>More contrast</option><option value='vivid'>Vivid</option></select></div>" +
+    "<div id='mk_photoctl' class='tp'><label>Zoom<input type='range' id='mk_zoom' min='1' max='3' step='0.05' value='1'></label><label>Left or right<input type='range' id='mk_px' min='-1' max='1' step='0.05' value='0'></label><label>Up or down<input type='range' id='mk_py' min='-1' max='1' step='0.05' value='0'></label></div>" +
+    "<div id='mk_colctl' class='tp hide'><label>Space between pictures<input type='range' id='mk_gap' min='0' max='40' step='2' value='12'></label><label>Background color<input type='color' id='mk_bg' value='#ffffff'></label></div>" +
+    "<input id='mk_text' placeholder='Words on the picture (optional)' maxlength='120' aria-label='Words on the picture'>" +
+    "<div class='trow'><select id='mk_pos' aria-label='Where the words go'><option value='bottom'>Words at bottom</option><option value='center'>Words in middle</option><option value='top'>Words at top</option></select><select id='mk_tcolor' aria-label='Word color'><option value='#ffffff'>White words</option><option value='#ffd84d'>Yellow words</option><option value='#9fd8ff'>Light blue words</option></select></div>" +
+    "<label>Word size<input type='range' id='mk_tsize' min='4' max='12' step='0.5' value='7'></label><button class='sm main' id='mk_save' type='button'>Save or share picture</button><p class='tnote' id='mk_msg' role='status'></p></div>" +
+    "<div id='mk_gif' class='tp hide'><select id='mk_gstyle' aria-label='GIF style'><option value='avatar'>Avatar: your photo in a circle, bouncing</option><option value='zoom'>Photo that slowly zooms, with words</option><option value='slide'>Words that slide in</option><option value='blink'>Blinking banner</option></select>" +
+    "<label>Photo (for avatar, zoom, or slide)<input type='file' id='mk_gfile' accept='image/*'></label><input id='mk_gtext' placeholder='Words (like: Reid Electric, now booking)' maxlength='80' aria-label='GIF words'>" +
+    "<div class='trow'><label style='flex:1'>Background<input type='color' id='mk_gbg' value='#16314f'></label><label style='flex:1'>Words and ring<input type='color' id='mk_gfg' value='#ffd84d'></label></div>" +
+    "<button class='sm main' id='mk_gmake' type='button'>Make my GIF</button><p class='tnote' id='mk_gmsg' role='status'></p><img id='mk_gprev' class='gifprev hide' alt='Your GIF'><button class='sm main hide' id='mk_gsave' type='button'>Save or share GIF</button></div>" +
+    "<p class='tnote'>Your pictures stay on this phone. Nothing is uploaded. Square GIFs work best on social media.</p>";
+  const modes = ["photo", "collage", "gif"];
+  el.querySelectorAll("#mk_modes button").forEach((b) => b.onclick = () => {
+    mk.mode = b.dataset.m; el.querySelectorAll("#mk_modes button").forEach((x) => x.classList.toggle("main", x === b));
+    $("mk_still").classList.toggle("hide", mk.mode === "gif"); $("mk_gif").classList.toggle("hide", mk.mode !== "gif");
+    $("mk_photoctl").classList.toggle("hide", mk.mode !== "photo"); $("mk_colctl").classList.toggle("hide", mk.mode !== "collage");
+    $("mk_filter").classList.toggle("hide", mk.mode !== "photo"); $("mk_files").multiple = mk.mode === "collage"; mkRepaint();
+  });
+  for (const id of ["mk_size", "mk_filter", "mk_zoom", "mk_px", "mk_py", "mk_gap", "mk_bg", "mk_text", "mk_pos", "mk_tcolor", "mk_tsize"]) $(id).oninput = mkRepaint;
+  $("mk_files").onchange = async () => {
+    const fs = [...$("mk_files").files].slice(0, mk.mode === "collage" ? 6 : 1);
+    try { mk.stills = await Promise.all(fs.map(loadImg)); $("mk_msg").textContent = mk.mode === "collage" && fs.length < 2 ? "Pick two or more pictures for a collage." : ""; } catch (e) { mk.stills = []; $("mk_msg").textContent = e.message; }
+    mkRepaint();
+  };
+  $("mk_save").onclick = async () => {
+    if (!mk.stills.length) { $("mk_msg").textContent = "Pick a picture first."; return; }
+    const cv = document.createElement("canvas"); paintStill(cv, 1); cv.toBlob((b) => b ? saveBlob(b, "picture.png") : ($("mk_msg").textContent = "Could not save that picture."), "image/png");
+  };
+  $("mk_gfile").onchange = async () => { try { mk.gifImg = await loadImg($("mk_gfile").files[0]); $("mk_gmsg").textContent = ""; } catch (e) { mk.gifImg = null; $("mk_gmsg").textContent = e.message; } };
+  $("mk_gmake").onclick = makeGif; $("mk_gsave").onclick = () => mk.gifBlob && saveBlob(mk.gifBlob, "animation.gif");
+  mkRepaint();
 }
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
