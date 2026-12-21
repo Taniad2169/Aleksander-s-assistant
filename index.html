@@ -823,6 +823,7 @@ $("calcSend").onclick = () => { $("box").value = calcSend; autosize(); calcClose
 /* ---------- phone book, fasting timer, food log (saved on the server under his own login) ---------- */
 let contacts = [], contactsP = null;
 let health = { fast: null, history: [], log: {}, targets: { kcal: 0, protein: 0 } }, healthP = null, healthOk = false, saveT = 0, fastTimer = 0;
+const CAN_PICK = "contacts" in navigator && "ContactsManager" in window;
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const smsLink = (num, body) => "sms:" + (num || "") + (isIOS ? "&" : "?") + "body=" + encodeURIComponent(body);
 function resetPersonal() { contacts = []; contactsP = null; health = { fast: null, history: [], log: {}, targets: { kcal: 0, protein: 0 } }; healthP = null; healthOk = false; clearInterval(fastTimer); clearTimeout(saveT); }
@@ -935,11 +936,28 @@ function renderPpl() {
     const show = (err) => {
       el.innerHTML = "<h3>People you text</h3><div class='items'>" + (contacts.length ? contacts.map((c, i) => "<div class='item'><span>" + esc(c.name) + "<small>" + esc(c.phone) + "</small></span><button type='button' data-i='" + i + "' aria-label='Remove " + esc(c.name) + "'>&#10005;</button></div>").join("") : "<p class='tnote'>No one yet.</p>") + "</div>" +
         "<h3>Add someone</h3><div class='trow'><input id='pName' placeholder='Name' maxlength='40' aria-label='Name'><input id='pPhone' type='tel' inputmode='tel' placeholder='Phone number' aria-label='Phone number'><button class='sm main' id='pAdd' type='button'>Add</button></div>" +
+        (CAN_PICK ? "<button class='sm main' id='pPick' type='button'>Pick people from my phone's contacts</button>" : "<p class='tnote'>This phone does not let a website read your contacts (iPhones never do). Add people above, or paste a list below.</p>") +
+        "<h3>Paste several at once</h3><textarea id='pBulk' rows='4' placeholder='One per line, like:&#10;Mom 415 555 1234&#10;Foreman Mike, 925-555-0142' aria-label='Paste several people' style='width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px'></textarea><button class='sm' id='pBulkAdd' type='button'>Add these</button>" +
         "<p class='tnote'>Say it like: text Mom that I am running late. The assistant writes the message, then you tap Open in Messages and it opens already addressed to them. You still tap send yourself, because a web app cannot send or save texts on its own. The assistant only ever sees the names. The numbers stay in your account.</p><p class='cerr' role='status'>" + esc(err || "") + "</p>";
       el.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => save(contacts.filter((_, i) => i !== +b.dataset.i)));
+      if (CAN_PICK) $("pPick").onclick = async () => {
+        try {
+          const picked = await navigator.contacts.select(["name", "tel"], { multiple: true });
+          const list = contacts.slice(); let added = 0;
+          for (const c of picked) { const name = String((c.name && c.name[0]) || "").trim().slice(0, 40), tel = String((c.tel && c.tel[0]) || "").trim(); if (!name || !tel || list.some((x) => x.name.toLowerCase() === name.toLowerCase())) continue; list.push({ name, phone: tel }); added++; }
+          if (!added) return show("Nothing new to add (no number, or already in the book).");
+          save(list, true);
+        } catch (e) { show(e && e.name === "AbortError" ? "" : "Could not open your contacts."); }
+      };
+      $("pBulkAdd").onclick = () => {
+        const list = contacts.slice(); let added = 0;
+        for (const line of $("pBulk").value.split("\n")) { const m = line.trim().match(/^(.*?)[\s,:;\-\u2013]+(\+?[\d][\d\s().\-]{6,})$/); if (!m) continue; const name = m[1].trim().slice(0, 40); if (!name || list.some((x) => x.name.toLowerCase() === name.toLowerCase())) continue; list.push({ name, phone: m[2].trim() }); added++; }
+        if (!added) return show("I could not read a name and number on any line. Try: Mom 415 555 1234");
+        save(list, true);
+      };
       $("pAdd").onclick = () => { const name = $("pName").value.trim(), phone = $("pPhone").value.trim(); if (!name || !phone) return show("Add a name and a phone number."); save(contacts.concat([{ name, phone }]), true); };
     };
-    const save = async (list, adding) => { try { const r = await call({ action: "contacts_set", contacts: list }); if (adding && (r.contacts || []).length <= contacts.length) { return show("That number or name could not be saved. Check the number and that the name is new."); } contacts = r.contacts || []; sig = ""; tick(true); show(""); } catch (e) { show(String(e.message || "Could not save.")); } };
+    const save = async (list, adding) => { try { const r = await call({ action: "contacts_set", contacts: list }); if (adding && (r.contacts || []).length <= contacts.length) { return show("Nothing was added. Check the number and that the name is new."); } contacts = r.contacts || []; sig = ""; tick(true); show(""); } catch (e) { show(String(e.message || "Could not save.")); } };
     show("");
   });
 }
