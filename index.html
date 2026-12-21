@@ -187,6 +187,13 @@ textarea:focus-visible,.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-vis
 .meal .da button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;font-size:14px}
 .meal .da button.main{background:var(--brand);color:#fff;border-color:var(--brand)}
 .draft .to{padding:8px 12px 0;font-size:13px;color:var(--muted)}
+.cname{display:inline;min-height:0;padding:0 2px;border:0;border-bottom:2px dotted var(--brand);background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.cname:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+#cmenu{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);border-radius:18px 18px 0 0;box-shadow:0 -6px 28px rgba(0,0,0,.28);padding:14px 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;max-width:560px;margin:0 auto}
+#cmenu b{font-size:17px}#cmenu small{color:var(--muted)}
+#cmenu a,#cmenu button{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:16px;text-decoration:none;cursor:pointer}
+#cmenu a.main{background:var(--brand);color:#fff;border-color:var(--brand)}
+@media (prefers-color-scheme: dark){#cmenu a.main{color:#10161f}}
 </style>
 </head>
 <body>
@@ -407,7 +414,7 @@ function paint() {
     else {
       const isNew = !t.seen; if (isNew) { bb.classList.add("new"); const g = document.createElement("span"); g.className = "newtag"; g.textContent = "New"; bb.appendChild(g); }
       if (t.status === "error") bb.classList.add("err");
-      for (const p of splitAnswer(t.answer || "")) { if (p.t === "md") { const d = document.createElement("div"); d.innerHTML = render(p.v); bb.appendChild(d); } else if (p.t === "doc") bb.appendChild(docCard(p.title, p.v)); else if (p.t === "meal") bb.appendChild(mealCard(p.title, p.v)); else bb.appendChild(draftCard(p.kind, p.v)); }
+      for (const p of splitAnswer(t.answer || "")) { if (p.t === "md") { const d = document.createElement("div"); d.innerHTML = render(p.v); linkContacts(d); bb.appendChild(d); } else if (p.t === "doc") bb.appendChild(docCard(p.title, p.v)); else if (p.t === "meal") bb.appendChild(mealCard(p.title, p.v)); else bb.appendChild(draftCard(p.kind, p.v)); }
     }
     if (t.status === "done" && "speechSynthesis" in window) { const lb = document.createElement("button"); lb.type = "button"; lb.className = "listen"; lb.textContent = "Listen"; lb.onclick = () => toggleSpeak(t, lb); bb.appendChild(lb); }
     bot.appendChild(bb);
@@ -465,7 +472,7 @@ async function markSeen() {
   try { await call({ action: "seen", chat }); turns.forEach((t) => { t.seen = true; }); await loadChats(); sig = ""; } catch {}
 }
 function schedule() { clearTimeout(timer); if (!auth.currentUser) return; timer = setTimeout(() => tick(false), pendingAny > 0 ? 2500 : (document.visibilityState === "visible" ? 20000 : 60000)); }
-function start() { chat = null; sig = ""; tick(true); prefillShared(); updateAlertState(); }
+function start() { chat = null; sig = ""; tick(true); prefillShared(); updateAlertState(); ensureContacts().then(() => { if (contacts.length) { sig = ""; tick(true); } }); }
 function stop() { clearTimeout(timer); turns = []; chats = []; chat = null; resetPersonal(); }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") tick(true); });
 window.addEventListener("online", () => tick(true));
@@ -932,9 +939,40 @@ function renderPpl() {
       el.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => save(contacts.filter((_, i) => i !== +b.dataset.i)));
       $("pAdd").onclick = () => { const name = $("pName").value.trim(), phone = $("pPhone").value.trim(); if (!name || !phone) return show("Add a name and a phone number."); save(contacts.concat([{ name, phone }]), true); };
     };
-    const save = async (list, adding) => { try { const r = await call({ action: "contacts_set", contacts: list }); if (adding && (r.contacts || []).length <= contacts.length) { return show("That number or name could not be saved. Check the number and that the name is new."); } contacts = r.contacts || []; show(""); } catch (e) { show(String(e.message || "Could not save.")); } };
+    const save = async (list, adding) => { try { const r = await call({ action: "contacts_set", contacts: list }); if (adding && (r.contacts || []).length <= contacts.length) { return show("That number or name could not be saved. Check the number and that the name is new."); } contacts = r.contacts || []; sig = ""; tick(true); show(""); } catch (e) { show(String(e.message || "Could not save.")); } };
     show("");
   });
+}
+
+/* ---------- tap a name from his phone book: Call or Text ---------- */
+function closeCmenu() { const m = $("cmenu"); if (m) m.remove(); }
+function openCmenu(c) {
+  closeCmenu(); const m = document.createElement("div"); m.id = "cmenu"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", c.name);
+  m.innerHTML = "<b></b><small></small><a class='main' id='cCall'></a><a id='cText'></a><button type='button' id='cClose'>Cancel</button>";
+  m.querySelector("b").textContent = c.name; m.querySelector("small").textContent = c.phone;
+  const call = m.querySelector("#cCall"); call.href = "tel:" + c.phone; call.textContent = "Call " + c.name;
+  const txt = m.querySelector("#cText"); txt.href = smsLink(c.phone, ""); txt.textContent = "Text " + c.name;
+  m.querySelector("#cClose").onclick = closeCmenu; document.body.appendChild(m); call.focus();
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCmenu(); });
+document.addEventListener("click", (e) => { const m = $("cmenu"); if (m && !m.contains(e.target) && !e.target.closest(".cname")) closeCmenu(); });
+function linkContacts(root) {
+  if (!contacts.length) return;
+  const names = contacts.map((c) => c.name).sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const re = new RegExp("(^|[^\\w])(" + names.join("|") + ")(?![\\w])", "g");
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentElement.closest("a,code,pre,button") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const hits = []; while (walker.nextNode()) hits.push(walker.currentNode);
+  for (const node of hits) {
+    const text = node.nodeValue; re.lastIndex = 0; if (!re.test(text)) continue; re.lastIndex = 0;
+    const frag = document.createDocumentFragment(); let last = 0, m;
+    while ((m = re.exec(text))) {
+      const start = m.index + m[1].length, name = m[2]; const c = contacts.find((x) => x.name === name); if (!c) continue;
+      frag.appendChild(document.createTextNode(text.slice(last, start)));
+      const b = document.createElement("button"); b.type = "button"; b.className = "cname"; b.textContent = name; b.setAttribute("aria-label", "Call or text " + name); b.onclick = (ev) => { ev.stopPropagation(); openCmenu(c); };
+      frag.appendChild(b); last = start + name.length;
+    }
+    frag.appendChild(document.createTextNode(text.slice(last))); node.parentNode.replaceChild(frag, node);
+  }
 }
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
