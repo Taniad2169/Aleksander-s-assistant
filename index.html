@@ -263,6 +263,7 @@ textarea:focus-visible,.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-vis
       <button type="button" role="tab" id="tab_ppl" aria-selected="false">Phone book</button>
       <button type="button" role="tab" id="tab_make" aria-selected="false">Create</button>
     </div>
+    <div class="tabs"><button type="button" class="tutorLink">&#128483;&#65039; Language tutor</button><select id="tutorLangSel" aria-label="Tutor voice language" style="font:inherit;font-size:13px;padding:6px 8px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink)"><option value="">Voice: auto</option></select></div>
     <div id="pane_cal" role="tabpanel"><div class="fg">
       <label>Sex<select id="c_sex"><option value="m">Male</option><option value="f">Female</option></select></label>
       <label>Age<input id="c_age" inputmode="numeric" autocomplete="off"></label>
@@ -304,6 +305,15 @@ const API = "https://webswan-billing.netlify.app/.netlify/functions/alek-assista
 const app = initializeApp({ apiKey: "AIzaSyBxuPZnF8rSZPkmoeqNR_9PQtFUJNKU3JM", authDomain: "webswan-gigoia-task.firebaseapp.com", projectId: "webswan-gigoia-task", appId: "1:970866236717:web:63ddb5c2557d083b8bc7a4" });
 const auth = getAuth(app);
 const $ = (id) => document.getElementById(id);
+/* ---------- language tutor (same brain as Tatiana's): button, voice language, starter ---------- */
+const TUTOR_LANGS = [["Spanish","es-US"],["Mexican Spanish","es-MX"],["Cuban Spanish","es-US"],["Dominican Spanish","es-DO"],["French","fr-FR"],["Haitian Creole","fr-FR"],["Brazilian Portuguese","pt-BR"],["Italian","it-IT"],["English","en-US"]];
+const tutorGet = () => { try { return localStorage.getItem("alek_tutor_lang") || ""; } catch { return ""; } };
+const tutorSet = (v) => { try { if (v) localStorage.setItem("alek_tutor_lang", v); else localStorage.removeItem("alek_tutor_lang"); } catch {} };
+function voiceLang() { const m = TUTOR_LANGS.find((x) => x[0] === tutorGet()); return m ? m[1] : (navigator.language || "en-US"); }
+function tutorStarter(lang) { return "Let's practise a language.\nLanguage: " + (lang || "") + "\nScene: everyday small talk\nLevel: intermediate\n(Scenes: everyday small talk, restaurant, airport and taxi, doctor's office, job site, shopping, hotel. Levels: beginner, intermediate, fluent.)\nStart the conversation."; }
+function tutorOpen(lang) { try { $("calcClose").click(); } catch {} $("box").value = tutorStarter(lang); autosize(); $("box").focus(); }
+document.querySelectorAll(".tutorLink").forEach((a) => { a.onclick = (e) => { e.preventDefault(); tutorOpen(tutorGet()); }; });
+(() => { const sel = $("tutorLangSel"); if (!sel) return; TUTOR_LANGS.forEach(([v]) => { const o = document.createElement("option"); o.value = v; o.textContent = v; sel.appendChild(o); }); sel.value = tutorGet(); sel.onchange = () => { tutorSet(sel.value); if (sel.value) tutorOpen(sel.value); }; })();
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 let turns = [], chats = [], chat = null, sig = "", pending = 0, totalUnseen = 0, timer = null, busy = false, seenTimer = null, lastChatsAt = 0;
@@ -541,7 +551,7 @@ if (SR) {
   $("mic").classList.remove("hide");
   $("mic").onclick = () => {
     if (listening) { try { rec.stop(); } catch {} return; }
-    rec = new SR(); rec.lang = navigator.language || "en-US"; rec.interimResults = true; rec.continuous = false;
+    rec = new SR(); rec.lang = voiceLang(); rec.interimResults = true; rec.continuous = false;
     baseText = $("box").value ? $("box").value.replace(/\s+$/, "") + " " : "";
     rec.onstart = () => { listening = true; $("mic").classList.add("on"); $("mic").setAttribute("aria-pressed", "true"); banner(""); };
     rec.onresult = (e) => { let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; $("box").value = baseText + t; autosize(); };
@@ -556,7 +566,7 @@ function toggleSpeak(t, btn) {
   const ss = window.speechSynthesis; if (!ss) return;
   if (speakingId === t.id) { ss.cancel(); speakingId = null; btn.textContent = "Listen"; return; }
   ss.cancel(); document.querySelectorAll(".listen").forEach((b) => b.textContent = "Listen");
-  const u = new SpeechSynthesisUtterance(plainForSpeech(t.answer)); u.lang = navigator.language || "en-US";
+  const u = new SpeechSynthesisUtterance(plainForSpeech(t.answer)); u.lang = voiceLang();
   u.onend = u.onerror = () => { if (speakingId === t.id) { speakingId = null; btn.textContent = "Listen"; } };
   speakingId = t.id; btn.textContent = "Stop"; ss.speak(u);
 }
