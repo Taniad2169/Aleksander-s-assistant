@@ -1,4 +1,4 @@
-// Aleksander's Assistant service worker: opens fast offline, and shows a buzz when an answer is ready.
+// Aleksandra (Aleksander's assistant) service worker: opens fast offline, and shows a buzz when an answer is ready.
 const CACHE = "alek-assist-v9";
 const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-32.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -12,7 +12,7 @@ self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch {}
   e.waitUntil((async () => {
     try { if (self.navigator && self.navigator.setAppBadge) await self.navigator.setAppBadge(1); } catch {}
-    await self.registration.showNotification(d.title || "Aleksander's Assistant", { body: d.body || "Your answer is ready.", tag: d.tag || "alek-answer", icon: "icon-192.png", badge: "favicon-32.png", data: { url: d.url || "./" } });
+    await self.registration.showNotification(d.title || "Aleksandra", { body: d.body || "Your answer is ready.", tag: d.tag || "alek-answer", icon: "icon-192.png", badge: "favicon-32.png", data: { url: d.url || "./" } });
   })());
 });
 self.addEventListener("notificationclick", (e) => {

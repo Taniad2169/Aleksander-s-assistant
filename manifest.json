@@ -1,6 +1,6 @@
 {
-  "name": "Aleksander's Assistant",
-  "short_name": "Alek Assist",
+  "name": "Aleksandra",
+  "short_name": "Aleksandra",
   "description": "Aleksander's private assistant: job search, electrician exam prep and job-site safety, letters, emails and texts, loans and grants.",
   "start_url": "./index.html",
   "scope": "./",
